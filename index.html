@@ -163,35 +163,39 @@ body {
   position: relative;
 }
 .steps-track {
-  display: flex;
+  position: relative;
   height: 100%;
+  width: 100%;
 }
 
-/* Individual Step */
+/* Individual Step — absolute positioned, only active one shown */
 .step {
-  min-width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 32px 52px;
-  flex-shrink: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  transform: translateX(48px);
+  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
   pointer-events: none;
+  visibility: hidden;
 }
 .step.active {
   opacity: 1;
   transform: translateX(0);
   pointer-events: all;
-  transition-delay: 0.08s;
+  visibility: visible;
+  transition-delay: 0.05s;
 }
 .step.exit-left {
   opacity: 0;
-  transform: translateX(-40px);
+  transform: translateX(-48px);
   pointer-events: none;
+  visibility: hidden;
 }
 .step::-webkit-scrollbar { width: 4px; }
 .step::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
@@ -877,7 +881,7 @@ pre.code-out::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); borde
       <div class="steps-track" id="stepsTrack">
 
         <!-- STEP 0: Chart Type -->
-        <div class="step active" id="step-0">
+        <div class="step" id="step-0">
           <div class="step-tag">Visual Type</div>
           <h2 class="step-q">What story do you want to tell?</h2>
           <p class="step-hint">Choose a chart — the live preview updates instantly on the right.</p>
@@ -2764,12 +2768,26 @@ const UI = {
 ════════════════════════════════════════════════════════════════ */
 const Nav = {
   go(n) {
+    // Hide current step
     const old = Utils.getEl('step-' + S.step);
-    if (old) { old.classList.remove('active'); old.classList.add('exit-left'); setTimeout(() => old.classList.remove('exit-left'), 450); }
+    if (old) {
+      old.classList.remove('active');
+      old.classList.add('exit-left');
+      setTimeout(() => { if(old) old.classList.remove('exit-left'); }, 420);
+    }
 
     S.step = n;
+
+    // Show new step
     const el = Utils.getEl('step-' + n);
-    if (el) setTimeout(() => el.classList.add('active'), 60);
+    if (el) {
+      el.classList.remove('exit-left');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.classList.add('active');
+        });
+      });
+    }
 
     const pct = Math.round(((n + 1) / S.TOTAL_STEPS) * 100);
     Utils.getEl('progressFill').style.width = pct + '%';
@@ -2801,7 +2819,7 @@ const Nav = {
 
   finish() {
     Preview.update();
-    Utils.getEl('stepsTrack').style.display = 'none';
+    Utils.getEl('stepsViewport').style.display = 'none';
     Utils.getEl('formFooter').style.display = 'none';
     Utils.getEl('stepCounter').textContent = 'Complete ✓';
     Utils.getEl('finishScreen').classList.add('show');
@@ -2912,11 +2930,23 @@ function liveUpdate() { Preview.update(); }
 function switchTab(id, el) { Preview.switchTab(id, el); }
 
 function restart() {
-  Utils.getEl('stepsTrack').style.display = 'flex';
-  Utils.getEl('formFooter').style.display = 'flex';
+  // Reset all steps
+  document.querySelectorAll('.step').forEach(s => {
+    s.classList.remove('active', 'exit-left');
+  });
+  Utils.getEl('stepsViewport').style.display = '';
+  Utils.getEl('formFooter').style.display = '';
   Utils.getEl('finishScreen').classList.remove('show');
-  S.step = -1;
-  Nav.go(0);
+  S.step = 0;
+  const firstStep = Utils.getEl('step-0');
+  if (firstStep) firstStep.classList.add('active');
+  UI.buildStepDots();
+  const pct = Math.round((1 / S.TOTAL_STEPS) * 100);
+  Utils.getEl('progressFill').style.width = pct + '%';
+  Utils.getEl('stepCounter').textContent = '1 / ' + S.TOTAL_STEPS;
+  Utils.getEl('backBtn').style.visibility = 'hidden';
+  const nb = Utils.getEl('nextBtn');
+  if (nb) { nb.classList.remove('finish'); nb.innerHTML = 'Continue <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/></svg>'; }
   Preview.switchTab('svg', document.querySelectorAll('.ptab')[0]);
 }
 
@@ -2969,13 +2999,18 @@ function init() {
   UI.buildStepDots();
   loadSampleData();
   updateOrbs();
-  Preview.update();
 
-  // Reset display states
+  // Activate first step
+  const firstStep = Utils.getEl('step-0');
+  if (firstStep) firstStep.classList.add('active');
+
+  // Reset display states for preview panels
   Utils.getEl('svgPanel').style.display = '';
   Utils.getEl('daxPanel').style.display = 'none';
   Utils.getEl('svgSrcPanel').style.display = 'none';
   Utils.getEl('svgPanel').classList.add('visible');
+
+  Preview.update();
 }
 
 init();
