@@ -1,1112 +1,381 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAX SVG Studio — Enterprise v3</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<style>
-/* ══════════════════════════════════════════════════════════════
-   DESIGN TOKENS — SEMANTIC COLOR SYSTEM
-══════════════════════════════════════════════════════════════ */
-:root {
-  /* Brand */
-  --brand-1: #2563EB;
-  --brand-2: #7C3AED;
-  --brand-grad: linear-gradient(135deg, #2563EB, #7C3AED);
-
-  /* Surface */
-  --surface-base: #ffffff;
-  --surface-raised: #f8fafc;
-  --surface-sunken: #f1f5f9;
-  --surface-overlay: rgba(255,255,255,0.85);
-
-  /* Ink */
-  --ink-primary: #0f172a;
-  --ink-secondary: #334155;
-  --ink-tertiary: #64748b;
-  --ink-disabled: #94a3b8;
-
-  /* Border */
-  --border-subtle: #e2e8f0;
-  --border-default: #cbd5e1;
-  --border-strong: #94a3b8;
-
-  /* Semantic */
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --info: #06b6d4;
-
-  /* Preview side */
-  --preview-bg: #07090f;
-  --preview-border: rgba(255,255,255,0.07);
-  --preview-text: rgba(255,255,255,0.7);
-  --preview-text-dim: rgba(255,255,255,0.3);
-  --code-surface: #0d1117;
-
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --font-serif: 'DM Serif Display', Georgia, serif;
-
-  /* Radii */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.07);
-  --shadow-lg: 0 24px 48px rgba(0,0,0,0.16), 0 8px 16px rgba(0,0,0,0.10);
-
-  /* Transitions */
-  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-slide: cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   RESET & BASE
-══════════════════════════════════════════════════════════════ */
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-html { font-size: 16px; }
-body {
-  font-family: var(--font-sans);
-  background: var(--surface-base);
-  color: var(--ink-primary);
-  height: 100vh;
-  overflow: hidden;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   LAYOUT — SPLIT WIZARD
-══════════════════════════════════════════════════════════════ */
-.wizard {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   LEFT FORM SIDE
-══════════════════════════════════════════════════════════════ */
-.form-side {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface-base);
-  border-right: 1px solid var(--border-subtle);
-  overflow: hidden;
-}
-
-/* Progress Rail */
-.progress-rail {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: var(--border-subtle);
-  z-index: 20;
-}
-.progress-fill {
-  height: 100%;
-  background: var(--brand-grad);
-  transition: width 0.6s var(--ease-out);
-  border-radius: 0 2px 2px 0;
-}
-
-/* Top Nav */
-.form-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 36px 0;
-  flex-shrink: 0;
-}
-.brand {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  color: var(--ink-primary);
-  letter-spacing: -0.3px;
-}
-.brand span { color: var(--brand-1); }
-.step-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--ink-disabled);
-  font-weight: 500;
-}
-.step-dots {
-  display: flex;
-  gap: 4px;
-}
-.step-dot {
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--border-default);
-  transition: all 0.3s var(--ease-out);
-}
-.step-dot.active { background: var(--brand-1); transform: scale(1.4); }
-.step-dot.done { background: var(--brand-2); }
-
-/* Steps Viewport */
-.steps-viewport {
-  flex: 1;
-  overflow: hidden;
-  position: relative;
-}
-.steps-track {
-  position: relative;
-  height: 100%;
-  width: 100%;
-}
-
-/* Individual Step — absolute positioned, only active one shown */
-.step {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 32px 52px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  opacity: 0;
-  transform: translateX(48px);
-  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
-  pointer-events: none;
-  visibility: hidden;
-}
-.step.active {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: all;
-  visibility: visible;
-  transition-delay: 0.05s;
-}
-.step.exit-left {
-  opacity: 0;
-  transform: translateX(-48px);
-  pointer-events: none;
-  visibility: hidden;
-}
-.step::-webkit-scrollbar { width: 4px; }
-.step::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
-
-/* Step Typography */
-.step-tag {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: var(--brand-1);
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.step-tag::before {
-  content: '';
-  width: 20px; height: 2px;
-  background: var(--brand-1);
-  border-radius: 1px;
-  display: block;
-}
-.step-q {
-  font-family: var(--font-serif);
-  font-size: 30px;
-  line-height: 1.15;
-  color: var(--ink-primary);
-  margin-bottom: 6px;
-  letter-spacing: -0.5px;
-}
-.step-hint {
-  font-size: 13.5px;
-  color: var(--ink-disabled);
-  margin-bottom: 28px;
-  line-height: 1.65;
-}
-
-/* ── Option Cards ── */
-.options-grid { display: grid; gap: 9px; }
-.options-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-.options-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-.options-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
-
-.opt-card {
-  border: 1.5px solid var(--border-subtle);
-  border-radius: var(--r-lg);
-  padding: 14px 18px;
-  cursor: pointer;
-  transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s;
-  background: var(--surface-base);
-  position: relative;
-  overflow: hidden;
-  user-select: none;
-}
-.opt-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, var(--brand-1)0a, var(--brand-2)06);
-  opacity: 0;
-  transition: opacity 0.18s;
-}
-.opt-card:hover { border-color: var(--border-default); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.opt-card.selected { border-color: var(--brand-1); }
-.opt-card.selected::after { opacity: 1; }
-
-.opt-icon { font-size: 20px; margin-bottom: 7px; display: block; line-height: 1; position: relative; z-index: 1; }
-.opt-label { font-size: 12.5px; font-weight: 600; color: var(--ink-primary); position: relative; z-index: 1; }
-.opt-sub { font-size: 11px; color: var(--ink-disabled); margin-top: 2px; position: relative; z-index: 1; }
-
-/* Selection checkmark */
-.sel-check {
-  position: absolute;
-  top: 9px; right: 9px;
-  width: 18px; height: 18px;
-  border-radius: 50%;
-  background: var(--brand-1);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-.opt-card.selected .sel-check { display: flex; }
-.sel-check svg { width: 10px; height: 10px; stroke: #fff; stroke-width: 2.5; fill: none; }
-
-/* ── Text Inputs ── */
-.field-wrap { margin-bottom: 14px; }
-.field-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-tertiary);
-  margin-bottom: 5px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.req { color: var(--brand-1); }
-.tf-input {
-  width: 100%;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: var(--r-md);
-  padding: 11px 14px;
-  font-size: 14px;
-  font-family: var(--font-sans);
-  color: var(--ink-primary);
-  background: var(--surface-base);
-  outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.tf-input:focus {
-  border-color: var(--brand-1);
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-}
-.tf-input::placeholder { color: var(--ink-disabled); }
-
-/* ── Color Picker System ── */
-.color-picker-section { margin-bottom: 20px; }
-.color-picker-label { font-size: 11.5px; font-weight: 600; color: var(--ink-tertiary); margin-bottom: 10px; }
-.color-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.color-swatch {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 3px solid transparent;
-  transition: transform 0.18s var(--ease-spring), border-color 0.18s, box-shadow 0.18s;
-  position: relative;
-  flex-shrink: 0;
-}
-.color-swatch:hover { transform: scale(1.15); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.color-swatch.active {
-  border-color: var(--ink-primary);
-  transform: scale(1.2);
-  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
-}
-.color-swatch.active::after {
-  content: '✓';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  color: #fff;
-  font-weight: 700;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-}
-.custom-swatch {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  border: 2px dashed var(--border-default);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  color: var(--ink-tertiary);
-  transition: all 0.18s;
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.custom-swatch:hover { border-color: var(--brand-1); color: var(--brand-1); }
-.custom-swatch.active { border-style: solid; border-color: var(--ink-primary); }
-.custom-swatch input[type="color"] {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-  width: 100%;
-  height: 100%;
-}
-.color-preview-chip {
-  height: 36px;
-  border-radius: var(--r-md);
-  margin-top: 10px;
-  border: 1px solid var(--border-subtle);
-  transition: background 0.3s;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  gap: 8px;
-  font-weight: 500;
-}
-.color-preview-chip .chip-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-
-/* ── Theme Grid ── */
-.theme-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.theme-opt {
-  border: 1.5px solid var(--border-subtle);
-  border-radius: var(--r-md);
-  padding: 9px;
-  cursor: pointer;
-  transition: all 0.18s;
-  text-align: center;
-}
-.theme-opt:hover { border-color: var(--border-default); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.theme-opt.selected { border-color: var(--brand-1); }
-.theme-strip { height: 18px; border-radius: 5px; margin-bottom: 6px; }
-.theme-name { font-size: 10px; font-weight: 600; color: var(--ink-tertiary); }
-
-/* ── Data Table ── */
-.data-wrap { border: 1.5px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; }
-.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.dt th {
-  background: var(--surface-raised);
-  padding: 8px 10px;
-  text-align: left;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-tertiary);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.dt td { padding: 5px 3px; border-bottom: 1px solid var(--surface-raised); }
-.dt tr:last-child td { border-bottom: none; }
-.dt input {
-  background: transparent;
-  border: none;
-  outline: none;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink-primary);
-  width: 100%;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-  transition: background 0.15s;
-}
-.dt input:focus { background: rgba(37,99,235,0.06); }
-.del-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--ink-disabled);
-  font-size: 13px;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-  transition: all 0.15s;
-  line-height: 1;
-}
-.del-btn:hover { color: var(--danger); background: rgba(239,68,68,0.08); }
-.add-row-btn {
-  width: 100%;
-  background: var(--surface-raised);
-  border: none;
-  border-top: 1.5px dashed var(--border-subtle);
-  color: var(--ink-tertiary);
-  padding: 9px;
-  font-size: 12px;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: all 0.18s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 0 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px);
-}
-.add-row-btn:hover { color: var(--brand-1); background: rgba(37,99,235,0.05); border-color: var(--brand-1); }
-
-/* ── Checkbox rows ── */
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-  cursor: pointer;
-}
-.check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--brand-1); cursor: pointer; }
-
-/* ── Form Footer ── */
-.form-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 36px 24px;
-  flex-shrink: 0;
-  border-top: 1px solid var(--border-subtle);
-}
-.btn-back {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-disabled);
-  font-family: var(--font-sans);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 0;
-  transition: color 0.18s;
-}
-.btn-back:hover { color: var(--ink-primary); }
-.btn-next {
-  background: var(--brand-1);
-  color: #fff;
-  border: none;
-  padding: 11px 26px;
-  border-radius: var(--r-md);
-  font-size: 13.5px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s var(--ease-out);
-  position: relative;
-  overflow: hidden;
-}
-.btn-next:hover { background: #1d4ed8; box-shadow: 0 4px 16px rgba(37,99,235,0.35); transform: translateY(-1px); }
-.btn-next:active { transform: scale(0.98); }
-.btn-next.finish { background: linear-gradient(135deg, var(--brand-1), var(--brand-2)); }
-.key-hint { font-size: 11px; color: var(--ink-disabled); display: flex; align-items: center; gap: 4px; }
-.kbd {
-  background: var(--surface-sunken);
-  border: 1px solid var(--border-default);
-  border-radius: 4px;
-  padding: 2px 5px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  color: var(--ink-secondary);
-}
-
-/* ── Finish Screen ── */
-.finish-screen {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  padding: 40px;
-  text-align: center;
-}
-.finish-screen.show { display: flex; }
-.finish-badge {
-  width: 68px; height: 68px;
-  border-radius: 18px;
-  background: var(--brand-grad);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  margin-bottom: 24px;
-  box-shadow: 0 8px 24px rgba(37,99,235,0.3);
-}
-.finish-title { font-family: var(--font-serif); font-size: 34px; margin-bottom: 10px; letter-spacing: -1px; }
-.finish-sub { font-size: 14px; color: var(--ink-tertiary); margin-bottom: 32px; line-height: 1.7; max-width: 340px; }
-.finish-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
-.btn-big {
-  padding: 13px 20px;
-  border-radius: var(--r-md);
-  font-size: 13.5px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.2s;
-}
-.btn-big.primary { background: var(--brand-1); color: #fff; }
-.btn-big.primary:hover { background: #1d4ed8; box-shadow: 0 4px 16px rgba(37,99,235,0.3); }
-.btn-big.secondary { background: var(--surface-sunken); color: var(--ink-primary); border: 1.5px solid var(--border-subtle); }
-.btn-big.secondary:hover { border-color: var(--border-default); }
-.btn-big.ghost { background: transparent; color: var(--brand-2); border: 1.5px solid rgba(124,58,237,0.3); }
-.btn-big.ghost:hover { background: rgba(124,58,237,0.06); }
-
-/* ══════════════════════════════════════════════════════════════
-   RIGHT PREVIEW SIDE
-══════════════════════════════════════════════════════════════ */
-.preview-side {
-  position: relative;
-  overflow: hidden;
-  background: var(--preview-bg);
-  display: flex;
-  flex-direction: column;
-}
-
-/* Atmospheric orbs */
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  pointer-events: none;
-  transition: background 1.2s ease, opacity 0.8s ease;
-  will-change: transform;
-}
-.orb-1 { width: 380px; height: 380px; background: var(--brand-1); opacity: 0.12; top: -120px; left: -100px; }
-.orb-2 { width: 280px; height: 280px; background: var(--brand-2); opacity: 0.10; bottom: -80px; right: -60px; }
-
-/* Preview Header */
-.preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 22px;
-  border-bottom: 1px solid var(--preview-border);
-  flex-shrink: 0;
-  z-index: 10;
-}
-.preview-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--preview-text-dim);
-}
-.preview-tabs { display: flex; gap: 3px; }
-.ptab {
-  background: none;
-  border: 1px solid rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.4);
-  padding: 5px 13px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: all 0.18s;
-}
-.ptab:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
-.ptab.active { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.18); }
-
-/* SVG Viewport */
-.preview-viewport {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.preview-viewport::before {
-  content: '';
-  position: absolute; inset: 0;
-  background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-}
-.svg-container {
-  position: relative;
-  z-index: 2;
-  width: 100%; height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.svg-wrap {
-  background: #111827;
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.1);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  max-width: 100%;
-  max-height: 100%;
-}
-#svgOutput {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-#svgOutput svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* Code Panels */
-.code-panel {
-  display: none;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-.code-panel.visible { display: flex; }
-.code-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--preview-border);
-  flex-shrink: 0;
-}
-.code-bar-left { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.35); }
-.lang-badge {
-  background: rgba(37,99,235,0.25);
-  color: #93c5fd;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.5px;
-}
-.lang-badge.svg-badge { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-.copy-btn {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.55);
-  font-size: 11px;
-  font-family: var(--font-sans);
-  padding: 5px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.18s;
-}
-.copy-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
-pre.code-out {
-  flex: 1;
-  overflow: auto;
-  padding: 18px 22px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.85;
-  color: #cdd5e0;
-  margin: 0;
-  background: var(--code-surface);
-  tab-size: 2;
-}
-pre.code-out::-webkit-scrollbar { width: 4px; height: 4px; }
-pre.code-out::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
-/* Syntax colors */
-.kw  { color: #c792ea; font-weight: 600; }
-.str { color: #c3e88d; }
-.cmt { color: #4d6070; font-style: italic; }
-.num { color: #f78c6c; }
-.fn  { color: #82aaff; }
-.hex { font-weight: 600; }
-
-/* Preview Footer */
-.preview-footer {
-  padding: 10px 18px;
-  border-top: 1px solid var(--preview-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-.pf-stat {
-  font-size: 11px;
-  color: var(--preview-text-dim);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.pf-live {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.pf-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--success);
-  animation: livePulse 2s ease infinite;
-}
-@keyframes livePulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
-.action-btns { display: flex; gap: 7px; }
-.action-btn {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.5);
-  font-size: 11px;
-  font-family: var(--font-sans);
-  padding: 6px 13px;
-  border-radius: 7px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.18s;
-}
-.action-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-.action-btn.primary-action {
-  background: rgba(37,99,235,0.25);
-  border-color: rgba(37,99,235,0.4);
-  color: #93c5fd;
-}
-.action-btn.primary-action:hover { background: rgba(37,99,235,0.4); color: #fff; }
-
-/* ── SVG animation ── */
-@keyframes chartReveal { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:scale(1); } }
-.chart-anim { animation: chartReveal 0.45s var(--ease-out) both; }
-
-/* ── Toast ── */
-.toast {
-  position: fixed;
-  bottom: 24px; right: 24px;
-  background: var(--ink-primary);
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: all 0.3s var(--ease-out);
-  pointer-events: none;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: var(--shadow-md);
-}
-.toast.show { opacity: 1; transform: translateY(0); }
-
-/* ══════════════════════════════════════════════════════════════
-   RESPONSIVE SYSTEM
-══════════════════════════════════════════════════════════════ */
-@media (max-width: 1200px) {
-  .step { padding: 28px 40px; }
-  .form-nav { padding: 18px 28px 0; }
-  .form-footer { padding: 14px 28px 20px; }
-  .step-q { font-size: 27px; }
-}
-
-@media (max-width: 960px) {
-  .wizard { grid-template-columns: 1fr; grid-template-rows: 55vh 45vh; }
-  .preview-side { border-top: 1px solid var(--preview-border); }
-  .step { padding: 24px 28px; }
-  .step-q { font-size: 24px; }
-  .step-hint { margin-bottom: 20px; }
-  .options-grid.cols-3 { grid-template-columns: 1fr 1fr; }
-  .options-grid.cols-4 { grid-template-columns: 1fr 1fr; }
-  .theme-row { grid-template-columns: repeat(4,1fr); }
-  .form-nav { padding: 14px 24px 0; }
-  .form-footer { padding: 12px 24px 16px; }
-}
-
-@media (max-width: 700px) {
-  .wizard { grid-template-rows: 60vh 40vh; }
-  .step { padding: 20px 20px; }
-  .step-q { font-size: 22px; }
-  .options-grid.cols-3 { grid-template-columns: 1fr 1fr; }
-  .options-grid.cols-4 { grid-template-columns: repeat(2,1fr); }
-  .theme-row { grid-template-columns: repeat(3,1fr); }
-  .form-nav { padding: 10px 16px 0; }
-  .form-footer { padding: 10px 16px 14px; }
-  .btn-next { padding: 10px 20px; font-size: 13px; }
-}
-
-@media (max-width: 480px) {
-  .step-q { font-size: 20px; }
-  .options-grid.cols-3 { grid-template-columns: 1fr 1fr; }
-  .theme-row { grid-template-columns: repeat(2,1fr); }
-  .step-dots { display: none; }
-  .key-hint { display: none; }
-}
-</style>
+<title>DAX SVG Studio — توليد مرئيات Power BI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="wizard">
-
-  <!-- ════════ LEFT: WIZARD FORM ════════ -->
-  <div class="form-side">
-    <div class="progress-rail"><div class="progress-fill" id="progressFill" style="width:12.5%"></div></div>
-
-    <div class="form-nav">
-      <div class="brand">DAX<span>.</span>Studio</div>
-      <div class="step-indicator">
-        <div class="step-dots" id="stepDots"></div>
-        <span id="stepCounter">1 / 8</span>
+<!-- ══════════════ شاشة الانترو ══════════════ -->
+<div id="intro">
+  <div class="i-dark">
+    <div class="i-orb i-orb1"></div>
+    <div class="i-orb i-orb2"></div>
+    <div class="i-content">
+      <div class="i-logo-wrap">
+        <div class="i-logo">DAX SVG<br>Studio</div>
+        <div class="i-logo-sub">Power BI Visual Engineering</div>
       </div>
-    </div>
 
-    <div class="steps-viewport" id="stepsViewport">
-      <div class="steps-track" id="stepsTrack">
-
-        <!-- STEP 0: Chart Type -->
-        <div class="step" id="step-0">
-          <div class="step-tag">Visual Type</div>
-          <h2 class="step-q">What story do you want to tell?</h2>
-          <p class="step-hint">Choose a chart — the live preview updates instantly on the right.</p>
-          <div class="options-grid cols-3" id="chartTypeGrid"></div>
-        </div>
-
-        <!-- STEP 1: Theme -->
-        <div class="step" id="step-1">
-          <div class="step-tag">Aesthetic Theme</div>
-          <h2 class="step-q">Set the visual mood.</h2>
-          <p class="step-hint">Each theme controls background, typography, and overall atmosphere.</p>
-          <div class="theme-row" id="themeGrid"></div>
-        </div>
-
-        <!-- STEP 2: Colors -->
-        <div class="step" id="step-2">
-          <div class="step-tag">Color Palette</div>
-          <h2 class="step-q">Choose your colors.</h2>
-          <p class="step-hint">Primary drives the main elements. Accent adds depth and contrast.</p>
-          <div class="color-picker-section">
-            <div class="color-picker-label">Primary color</div>
-            <div class="color-row" id="colorGrid1"></div>
-            <div class="color-preview-chip" id="chip1">
-              <span class="chip-dot"></span>
-              <span id="chip1-hex">#2563EB</span>
-              <span>— Primary</span>
-            </div>
-          </div>
-          <div class="color-picker-section">
-            <div class="color-picker-label">Accent / secondary color</div>
-            <div class="color-row" id="colorGrid2"></div>
-            <div class="color-preview-chip" id="chip2">
-              <span class="chip-dot"></span>
-              <span id="chip2-hex">#7C3AED</span>
-              <span>— Accent</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 3: DAX Config -->
-        <div class="step" id="step-3">
-          <div class="step-tag">DAX Configuration</div>
-          <h2 class="step-q">Connect your Power BI data.</h2>
-          <p class="step-hint">Enter field names exactly as they appear in Power BI Desktop.</p>
-          <div class="field-wrap">
-            <div class="field-label">Table name <span class="req">*</span></div>
-            <input class="tf-input" id="tableName" placeholder="e.g. Master, Orders, Sales" value="Master" oninput="liveUpdate()">
-          </div>
-          <div class="field-wrap">
-            <div class="field-label">DAX measure name (output measure) <span class="req">*</span></div>
-            <input class="tf-input" id="measureName" placeholder="e.g. Chart_Sales_2025" value="My_Chart" oninput="liveUpdate()">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-            <div class="field-wrap">
-              <div class="field-label">X-axis / Category field</div>
-              <input class="tf-input" id="xField" placeholder="[Month Name]" value="[Month Name]" oninput="liveUpdate()">
-            </div>
-            <div class="field-wrap">
-              <div class="field-label">Primary Y-axis measure</div>
-              <input class="tf-input" id="yMeasure" placeholder="[Total Sales]" value="[Total Sales]" oninput="liveUpdate()">
-            </div>
-          </div>
-          <div class="field-wrap">
-            <div class="field-label">Secondary measure (optional — for comparison)</div>
-            <input class="tf-input" id="y2Measure" placeholder="e.g. [Sales 2024], [YTD Target]" oninput="liveUpdate()">
-          </div>
-        </div>
-
-        <!-- STEP 4: Title & Currency -->
-        <div class="step" id="step-4">
-          <div class="step-tag">Labels & Formatting</div>
-          <h2 class="step-q">Title and currency format.</h2>
-          <p class="step-hint">The title renders at the top of the visual inside Power BI.</p>
-          <div class="field-wrap">
-            <div class="field-label">Chart title <span class="req">*</span></div>
-            <input class="tf-input" id="chartTitle" placeholder="e.g. Sales Performance 2025" value="Sales Performance" oninput="liveUpdate()">
-          </div>
-          <div class="field-wrap" style="margin-top:6px">
-            <div class="field-label">Currency / unit label</div>
-            <div class="options-grid cols-4">
-              <div class="opt-card selected" onclick="selectCurrency('JOD',this)" data-val="JOD"><div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="opt-label">JOD</div></div>
-              <div class="opt-card" onclick="selectCurrency('$',this)" data-val="$"><div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="opt-label">USD $</div></div>
-              <div class="opt-card" onclick="selectCurrency('€',this)" data-val="€"><div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="opt-label">EUR €</div></div>
-              <div class="opt-card" onclick="selectCurrency('SAR',this)" data-val="SAR"><div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="opt-label">SAR</div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 5: Data -->
-        <div class="step" id="step-5">
-          <div class="step-tag">Sample Data</div>
-          <h2 class="step-q">Preview data for your chart.</h2>
-          <p class="step-hint">Used only for the live preview — real data comes from Power BI at runtime.</p>
-          <div class="data-wrap">
-            <table class="dt">
-              <thead><tr><th>#</th><th>Label (X)</th><th>Value (Y)</th><th>Value 2</th><th></th></tr></thead>
-              <tbody id="dataBody"></tbody>
-            </table>
-            <button class="add-row-btn" onclick="addRow()">+ Add row</button>
-          </div>
-        </div>
-
-        <!-- STEP 6: Animation -->
-        <div class="step" id="step-6">
-          <div class="step-tag">Animation</div>
-          <h2 class="step-q">How does it animate in?</h2>
-          <p class="step-hint">Animations are embedded as CSS @keyframes inside the DAX string — no external dependencies.</p>
-          <div class="options-grid cols-2" id="animGrid"></div>
-        </div>
-
-        <!-- STEP 7: Advanced DAX -->
-        <div class="step" id="step-7">
-          <div class="step-tag">Advanced Options</div>
-          <h2 class="step-q">Fine-tune the DAX output.</h2>
-          <p class="step-hint">Controls that affect the structure of the generated Power BI measure.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
-            <div class="field-wrap">
-              <div class="field-label">Canvas width (px)</div>
-              <input class="tf-input" id="canvasW" value="1150" oninput="liveUpdate()">
-            </div>
-            <div class="field-wrap">
-              <div class="field-label">Canvas height (px)</div>
-              <input class="tf-input" id="canvasH" value="610" oninput="liveUpdate()">
-            </div>
-            <div class="field-wrap">
-              <div class="field-label">Top N filter</div>
-              <input class="tf-input" id="topN" value="6" oninput="liveUpdate()">
-            </div>
-            <div class="field-wrap">
-              <div class="field-label">Animation duration (ms)</div>
-              <input class="tf-input" id="animDur" value="1200" oninput="liveUpdate()">
-            </div>
-          </div>
-          <label class="check-row"><input type="checkbox" id="isblankGuard" checked> Include IF(ISBLANK()) guards on measures</label>
-          <label class="check-row"><input type="checkbox" id="topNFilter" checked> Include TOPN() filter in data query</label>
-          <label class="check-row"><input type="checkbox" id="hoverFx" checked> Generate hover interaction CSS</label>
-          <label class="check-row"><input type="checkbox" id="tooltips" checked> Include SVG &lt;title&gt; tooltips</label>
-          <label class="check-row"><input type="checkbox" id="showGrid" checked> Show grid lines</label>
-          <label class="check-row"><input type="checkbox" id="showPoints" checked> Show data point circles</label>
-        </div>
-
+      <div class="i-headline">
+        تقاريرك تستحق <em>أحسن من كذا</em>،<br>
+        خليها تنافس العالمية!
       </div>
-    </div>
-
-    <!-- Finish Screen -->
-    <div class="finish-screen" id="finishScreen">
-      <div class="finish-badge">✨</div>
-      <h2 class="finish-title">Your DAX is ready.</h2>
-      <p class="finish-sub">Production-ready Power BI measure with embedded SVG and animations. Paste directly into Power BI Desktop.</p>
-      <div class="finish-actions">
-        <button class="btn-big primary" onclick="copyDAX()">📋 Copy DAX measure</button>
-        <button class="btn-big secondary" onclick="downloadDAX()">⬇️ Download .dax file</button>
-        <button class="btn-big ghost" onclick="restart()">↩ Start over</button>
+      <div class="i-desc">
+        بضع خطوات وعندك شارت احترافي بكود DAX جاهز للـ Power BI،
+        مع أنيميشن سينمائي وتصميم عالمي المستوى.
       </div>
-    </div>
 
-    <div class="form-footer" id="formFooter">
-      <button class="btn-back" id="backBtn" onclick="goBack()" style="visibility:hidden">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="10" y1="8" x2="4" y2="8"/><polyline points="7,5 4,8 7,11"/>
-        </svg>
-        Back
-      </button>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="key-hint"><span class="kbd">↵</span> continue</span>
-        <button class="btn-next" id="nextBtn" onclick="goNext()">
-          Continue
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/>
-          </svg>
-        </button>
+      <div class="i-features">
+        <div class="i-feat">
+          <div class="i-feat-icon">⚡</div>
+          <div class="i-feat-body">
+            <h4>كود DAX حقيقي</h4>
+            <p>كل شارت يولّد measure جاهز للنسخ مباشرة في Power BI Desktop</p>
+          </div>
+        </div>
+        <div class="i-feat">
+          <div class="i-feat-icon">🎬</div>
+          <div class="i-feat-body">
+            <h4>أنيميشن سينمائي</h4>
+            <p>كل حركة مصممة خصيصاً لنوع الشارت — مدمجة كـ CSS @keyframes في الكود</p>
+          </div>
+        </div>
+        <div class="i-feat">
+          <div class="i-feat-icon">🎨</div>
+          <div class="i-feat-body">
+            <h4>تخصيص كامل</h4>
+            <p>ألوان، خلفية، خطوط، أبعاد — كل شيء يتحدث مباشرة في البريفيو</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="i-stats">
+        <div class="i-stat"><span class="num">12</span><div class="lbl">نوع شارت</div></div>
+        <div class="i-stat"><span class="num">13</span><div class="lbl">أنيميشن</div></div>
+        <div class="i-stat"><span class="num">8</span><div class="lbl">ثيم جاهز</div></div>
       </div>
     </div>
   </div>
 
-  <!-- ════════ RIGHT: LIVE PREVIEW ════════ -->
-  <div class="preview-side">
-    <div class="orb orb-1" id="orb1"></div>
-    <div class="orb orb-2" id="orb2"></div>
+  <div class="i-form-side">
+    <div class="i-form-logo">DAX.Studio</div>
+    <div class="i-form-badge">مرحباً فيك!</div>
 
-    <div class="preview-header">
-      <span class="preview-label">Live Preview</span>
-      <div class="preview-tabs">
-        <button class="ptab active" onclick="switchTab('svg',this)">Visual</button>
-        <button class="ptab" onclick="switchTab('dax',this)">DAX</button>
-        <button class="ptab" onclick="switchTab('svg-src',this)">SVG Source</button>
-      </div>
+    <div class="i-greeting">جاهز تبدأ؟</div>
+    <div class="i-tagline">
+      اكتبلنا اسمك ونخليها تجربة <strong>ما تنساها</strong>
     </div>
+    <div class="i-divider"></div>
 
-    <!-- Visual Tab -->
-    <div class="preview-viewport" id="svgPanel">
-      <div class="svg-container">
-        <div class="svg-wrap" id="svgWrap" style="width:580px;height:320px">
-          <div id="svgOutput" style="width:100%;height:100%"></div>
+    <div class="i-form">
+      <label class="i-label" for="iname">اسمك</label>
+      <input class="i-input" id="iname" placeholder="مثال: أحمد، سارة، محمد..." maxlength="30" autocomplete="off" dir="rtl">
+      <button class="i-btn" onclick="startApp()">يلا نبدأ! ←</button>
+      <span class="i-skip" onclick="startApp()">تخطى وابدأ مباشرة</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ الـ Wizard ══════════════ -->
+<div class="wizard">
+
+  <!-- الجانب الأيسر: الفورم -->
+  <div class="form-side">
+    <div class="prog-rail"><div class="prog-fill" id="pf" style="width:11%"></div></div>
+    <div class="fnav">
+      <div class="brand">DAX<span>.</span>Studio</div>
+      <div style="display:flex;align-items:center;gap:14px;direction:ltr">
+        <div class="greeting" id="greet"></div>
+        <div class="step-ind">
+          <div class="dots" id="dots"></div>
+          <span id="sc">1 / 9</span>
         </div>
       </div>
     </div>
 
-    <!-- DAX Tab -->
-    <div class="code-panel" id="daxPanel">
-      <div class="code-bar">
-        <div class="code-bar-left"><span class="lang-badge">DAX</span>Power BI Measure</div>
-        <button class="copy-btn" onclick="copyDAX()">📋 Copy</button>
+    <div class="svp" id="svp">
+      <div class="strk" id="strk">
+
+        <!-- S0: نوع الشارت -->
+        <div class="step" id="s0">
+          <div class="stag">خطوة 01</div>
+          <h2 class="sq">شو قصة بياناتك؟</h2>
+          <p class="sh">اختار الشارت اللي يعبر عن فكرتك — البريفيو يتحدث فوراً.</p>
+          <div class="cheer" id="cheer-0">👋 اختار نوع الشارت اللي يعجبك!</div>
+          <div class="og c3" id="ctGrid"></div>
+        </div>
+
+        <!-- S1: الثيم -->
+        <div class="step" id="s1">
+          <div class="stag">خطوة 02</div>
+          <h2 class="sq">شو الـ Vibe اللي بدك؟</h2>
+          <p class="sh">الثيم يحكم الخلفية والألوان والجو العام للفيجول.</p>
+          <div class="cheer" id="cheer-1">✅ ممتاز! هلق نحدد الثيم العام.</div>
+          <div class="trow" id="thGrid"></div>
+        </div>
+
+        <!-- S2: الألوان -->
+        <div class="step" id="s2">
+          <div class="stag">خطوة 03</div>
+          <h2 class="sq">اختار ألوانك.</h2>
+          <p class="sh">اللون الأساسي للعناصر الرئيسية، والثانوي للعمق.</p>
+          <div class="cheer" id="cheer-2">🎨 شو حلو! هلق الألوان بيدك!</div>
+          <div class="fw"><div class="fl">اللون الأساسي</div><div class="cprow" id="cp1"></div><div class="chip" id="chip1"><span class="cd"></span><span id="c1hex">#2563EB</span></div></div>
+          <div class="fw"><div class="fl">اللون الثانوي</div><div class="cprow" id="cp2"></div><div class="chip" id="chip2"><span class="cd"></span><span id="c2hex">#7C3AED</span></div></div>
+        </div>
+
+        <!-- S3: الخلفية -->
+        <div class="step" id="s3">
+          <div class="stag">خطوة 04</div>
+          <h2 class="sq">صمم الخلفية.</h2>
+          <p class="sh">اختار نوع الخلفية — ثابتة، تدرج، أو تأثير خاص.</p>
+          <div class="cheer" id="cheer-3">🖼️ الألوان رائعة! هلق نؤطر الفيجول.</div>
+          <div class="fw">
+            <div class="fl">نوع الخلفية</div>
+            <div class="bg-modes" id="bgModes">
+              <div class="bgm sel" onclick="selBgMode('transparent',this)">شفاف</div>
+              <div class="bgm" onclick="selBgMode('solid',this)">لون ثابت</div>
+              <div class="bgm" onclick="selBgMode('gradient',this)">تدرج</div>
+              <div class="bgm" onclick="selBgMode('dark',this)">داكن</div>
+              <div class="bgm" onclick="selBgMode('mesh',this)">Mesh</div>
+              <div class="bgm" onclick="selBgMode('custom',this)">Custom CSS</div>
+            </div>
+            <div class="bg-prev" id="bgPrev"><span id="bgPrevTxt" style="color:var(--ink4)">transparent</span></div>
+          </div>
+          <div id="bgSolidRow" class="fw" style="display:none">
+            <div class="fl">لون الخلفية</div>
+            <div class="cprow" id="bgcp"></div>
+            <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+              <input type="color" id="bgColorPicker" value="#0F172A" onchange="selBgColor(this.value,this);liveUpdate()" style="width:36px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;flex-shrink:0">
+              <input class="tf" id="bgColorHex" value="#0F172A" oninput="selBgColor(this.value,null);liveUpdate()" style="flex:1" placeholder="#0F172A" dir="ltr">
+            </div>
+          </div>
+          <div id="bgGradRow" class="fw" style="display:none">
+            <div class="fl">اتجاه التدرج</div>
+            <div class="og c4" id="gradDirGrid" style="margin-bottom:10px">
+              <div class="oc sel" onclick="selGradDir('to bottom right',this)"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">↘ قطري</div></div>
+              <div class="oc" onclick="selGradDir('to right',this)"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">← يسار</div></div>
+              <div class="oc" onclick="selGradDir('to bottom',this)"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">↓ لأسفل</div></div>
+              <div class="oc" onclick="selGradDir('135deg',this)"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">135°</div></div>
+            </div>
+            <div class="fl">لون البداية</div>
+            <input type="color" id="gradC1" value="#0F172A" onchange="liveUpdate()" style="width:100%;height:32px;border:none;border-radius:8px;cursor:pointer;margin-bottom:8px">
+            <div class="fl">لون النهاية</div>
+            <input type="color" id="gradC2" value="#1E1B4B" onchange="liveUpdate()" style="width:100%;height:32px;border:none;border-radius:8px;cursor:pointer">
+          </div>
+          <div id="bgCustomRow" class="fw" style="display:none">
+            <div class="fl">قيمة CSS مخصصة</div>
+            <input class="tf" id="bgCustom" placeholder="مثال: radial-gradient(...)" oninput="liveUpdate()" dir="ltr">
+          </div>
+        </div>
+
+        <!-- S4: الخطوط -->
+        <div class="step" id="s4">
+          <div class="stag">خطوة 05</div>
+          <h2 class="sq">الخط والحجم والألوان.</h2>
+          <p class="sh">تحكم بكل عنصر نصي في الفيجول بشكل مستقل.</p>
+          <div class="cheer" id="cheer-4">💡 الخلفية جميلة! هلق نضبط الخطوط.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fw"><div class="fl">نوع الخط</div>
+              <select class="tf" id="fontFam" onchange="liveUpdate()">
+                <option value="'Segoe UI',sans-serif">Segoe UI</option>
+                <option value="'Almarai',sans-serif">Almarai (عربي)</option>
+                <option value="'Cairo',sans-serif">Cairo (عربي)</option>
+                <option value="'Inter',sans-serif">Inter</option>
+                <option value="'Montserrat',sans-serif">Montserrat</option>
+                <option value="'Roboto',sans-serif">Roboto</option>
+                <option value="'DM Sans',sans-serif">DM Sans</option>
+                <option value="'Poppins',sans-serif">Poppins</option>
+                <option value="'Oswald',sans-serif">Oswald</option>
+                <option value="'Space Grotesk',sans-serif">Space Grotesk</option>
+              </select>
+            </div>
+            <div class="fw"><div class="fl">وزن العنوان</div>
+              <select class="tf" id="titleWt" onchange="liveUpdate()">
+                <option value="400">400 — Regular</option>
+                <option value="600">600 — SemiBold</option>
+                <option value="700">700 — Bold</option>
+                <option value="900" selected>900 — Black</option>
+              </select>
+            </div>
+            <div class="fw"><div class="fl">حجم العنوان</div>
+              <div class="rw"><input type="range" min="16" max="52" value="34" id="titleSz" oninput="this.nextElementSibling.textContent=this.value+'px';liveUpdate()"><span class="rv">34px</span></div>
+            </div>
+            <div class="fw"><div class="fl">لون العنوان</div>
+              <div style="display:flex;gap:6px">
+                <input type="color" id="titleCol" value="#1E293B" onchange="liveUpdate()" style="width:36px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;flex-shrink:0">
+                <input class="tf" id="titleColHex" value="#1E293B" oninput="$('titleCol').value=this.value;liveUpdate()" style="flex:1" dir="ltr">
+              </div>
+            </div>
+            <div class="fw"><div class="fl">حجم تسمية المحور X</div>
+              <div class="rw"><input type="range" min="8" max="20" value="11" id="xSz" oninput="this.nextElementSibling.textContent=this.value+'px';liveUpdate()"><span class="rv">11px</span></div>
+            </div>
+            <div class="fw"><div class="fl">لون تسمية المحور X</div>
+              <div style="display:flex;gap:6px">
+                <input type="color" id="xCol" value="#64748B" onchange="liveUpdate()" style="width:36px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;flex-shrink:0">
+                <input class="tf" id="xColHex" value="#64748B" oninput="$('xCol').value=this.value;liveUpdate()" style="flex:1" dir="ltr">
+              </div>
+            </div>
+            <div class="fw"><div class="fl">حجم تسمية البيانات</div>
+              <div class="rw"><input type="range" min="8" max="22" value="12" id="dlSz" oninput="this.nextElementSibling.textContent=this.value+'px';liveUpdate()"><span class="rv">12px</span></div>
+            </div>
+            <div class="fw"><div class="fl">لون تسمية البيانات</div>
+              <div style="display:flex;gap:6px">
+                <input type="color" id="dlCol" value="#1E293B" onchange="liveUpdate()" style="width:36px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;flex-shrink:0">
+                <input class="tf" id="dlColHex" value="#1E293B" oninput="$('dlCol').value=this.value;liveUpdate()" style="flex:1" dir="ltr">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S5: إعدادات DAX -->
+        <div class="step" id="s5">
+          <div class="stag">خطوة 06</div>
+          <h2 class="sq">وصّل بيانات Power BI.</h2>
+          <p class="sh">اكتب أسماء الجداول والمقاييس كما هي بالضبط في Power BI Desktop.</p>
+          <div class="cheer" id="cheer-5">🔥 أشطر خطوة! وصل بياناتك الحقيقية.</div>
+          <div class="fw"><div class="fl">اسم الجدول <span class="req">*</span></div><input class="tf" id="tblN" placeholder="مثال: Master، Orders، Sales" value="Master" oninput="liveUpdate()" dir="ltr"></div>
+          <div class="fw"><div class="fl">اسم الـ Measure (اللي رح تنشئه) <span class="req">*</span></div><input class="tf" id="msrN" placeholder="مثال: Chart_Sales_2025" value="My_Chart" oninput="liveUpdate()" dir="ltr"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fw"><div class="fl">حقل المحور X</div><input class="tf" id="xFld" placeholder="[Month Name]" value="[Month Name]" oninput="liveUpdate()" dir="ltr"></div>
+            <div class="fw"><div class="fl">مقياس Y الرئيسي</div><input class="tf" id="yMsr" placeholder="[Total Sales]" value="[Total Sales]" oninput="liveUpdate()" dir="ltr"></div>
+          </div>
+          <div class="fw"><div class="fl">مقياس ثانوي (اختياري)</div><input class="tf" id="y2Msr" placeholder="مثال: [Sales 2024] أو [Target]" oninput="liveUpdate()" dir="ltr"></div>
+          <div class="fw"><div class="fl">عنوان الشارت <span class="req">*</span></div><input class="tf" id="chTitle" placeholder="أداء المبيعات 2025" value="أداء المبيعات" oninput="liveUpdate()"></div>
+          <div class="fw"><div class="fl">العملة</div>
+            <div class="og c4">
+              <div class="oc sel" onclick="selCur('JOD',this)" data-v="JOD"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">JOD</div></div>
+              <div class="oc" onclick="selCur('$',this)" data-v="$"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">USD $</div></div>
+              <div class="oc" onclick="selCur('€',this)" data-v="€"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">EUR €</div></div>
+              <div class="oc" onclick="selCur('SAR',this)" data-v="SAR"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">SAR</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S6: البيانات -->
+        <div class="step" id="s6">
+          <div class="stag">خطوة 07</div>
+          <h2 class="sq">حط البيانات التجريبية.</h2>
+          <p class="sh">هاي للبريفيو بس — البيانات الحقيقية تيجي من Power BI وقت التشغيل.</p>
+          <div class="cheer" id="cheer-6">📊 واو! حط الأرقام وشوف الشارت يتحرك!</div>
+          <div class="dwrap">
+            <table class="dt">
+              <thead><tr><th>#</th><th>التسمية</th><th>القيمة</th><th>قيمة 2</th><th></th></tr></thead>
+              <tbody id="dtBody"></tbody>
+            </table>
+            <button class="abtn" onclick="addRow()">+ إضافة صف</button>
+          </div>
+        </div>
+
+        <!-- S7: الأنيميشن -->
+        <div class="step" id="s7">
+          <div class="stag">خطوة 08</div>
+          <h2 class="sq">كيف بدك الشارت يدخل؟</h2>
+          <p class="sh">كل أنيميشن مصمم خصيصاً لنوع الشارت المختار — والأنيميشنات الباهتة غير متوافقة.</p>
+          <div class="cheer" id="cheer-7">🎬 البيانات حلوة! هلق نخليها سينمائية!</div>
+          <div class="og c2" id="animGrid"></div>
+          <div style="margin-top:14px">
+            <div class="fl">مدة الحركة</div>
+            <div class="rw"><input type="range" min="300" max="3000" value="1200" id="animDur" oninput="this.nextElementSibling.textContent=this.value+'ms';liveUpdate()"><span class="rv">1200ms</span></div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="fl">تأخير متتالي بين العناصر</div>
+            <div class="rw"><input type="range" min="0" max="400" value="100" id="staggerMs" oninput="this.nextElementSibling.textContent=this.value+'ms';liveUpdate()"><span class="rv">100ms</span></div>
+          </div>
+        </div>
+
+        <!-- S8: الأبعاد + DAX -->
+        <div class="step" id="s8">
+          <div class="stag">خطوة 09</div>
+          <h2 class="sq">الضبط النهائي.</h2>
+          <p class="sh">أبعاد الكانفاس وإعدادات الكود.</p>
+          <div class="cheer" id="cheer-8">🏁 آخر خطوة! اضغط وولّد الكود.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+            <div class="fw"><div class="fl">عرض الكانفاس (px)</div><input class="tf" id="cW" value="1150" oninput="liveUpdate()" dir="ltr"></div>
+            <div class="fw"><div class="fl">ارتفاع الكانفاس (px)</div><input class="tf" id="cH" value="610" oninput="liveUpdate()" dir="ltr"></div>
+            <div class="fw"><div class="fl">Top N فلتر</div><input class="tf" id="topN" value="6" oninput="liveUpdate()" dir="ltr"></div>
+            <div class="fw"><div class="fl">حواف دائرية (px)</div>
+              <div class="rw"><input type="range" min="0" max="40" value="0" id="cornerR" oninput="this.nextElementSibling.textContent=this.value;liveUpdate()"><span class="rv">0</span></div>
+            </div>
+          </div>
+          <label class="cr"><input type="checkbox" id="showGrid" checked onchange="liveUpdate()"> خطوط الشبكة</label>
+          <label class="cr"><input type="checkbox" id="showPts" checked onchange="liveUpdate()"> نقاط البيانات</label>
+          <label class="cr"><input type="checkbox" id="showKPI" checked onchange="liveUpdate()"> بوكس Total KPI</label>
+          <label class="cr"><input type="checkbox" id="tips" checked> SVG Tooltips</label>
+          <label class="cr"><input type="checkbox" id="isbl" checked> IF(ISBLANK()) Guards</label>
+          <label class="cr"><input type="checkbox" id="topNF" checked> TOPN() Filter</label>
+          <div class="fw" style="margin-top:12px"><div class="fl">تعليق فوق الكود (اختياري)</div><input class="tf" id="daxCmt" placeholder="مثال: تقرير المبيعات الشهرية Q1 2025"></div>
+        </div>
+
       </div>
-      <pre class="code-out" id="daxOut">-- Click Generate DAX to produce the measure code</pre>
     </div>
 
-    <!-- SVG Source Tab -->
-    <div class="code-panel" id="svgSrcPanel">
-      <div class="code-bar">
-        <div class="code-bar-left"><span class="lang-badge svg-badge">SVG</span>Embedded Source</div>
-        <button class="copy-btn" onclick="copySVG()">📋 Copy</button>
+    <!-- شاشة الانتهاء -->
+    <div class="fin-scr" id="finScr">
+      <div class="fin-badge">🎉</div>
+      <h2 class="fin-t" id="finT">كودك جاهز!</h2>
+      <p class="fin-s">كود DAX احترافي مع SVG وأنيميشن جاهز للـ Power BI.</p>
+      <div class="fin-acts">
+        <button class="bb p" onclick="copyDAX()">📋 انسخ كود DAX</button>
+        <button class="bb s" onclick="dlDAX()">⬇️ حمّل ملف .dax</button>
+        <button class="bb g" onclick="restart()">↩ ابدأ من جديد</button>
       </div>
-      <pre class="code-out" id="svgSrcOut">-- SVG source appears here</pre>
     </div>
 
-    <div class="preview-footer">
-      <div class="pf-stat">
-        <span class="pf-live"><span class="pf-dot"></span>Live</span>
-        <span id="pfChart">Bar Chart</span>
-        <span id="pfTheme">Corporate</span>
+    <div class="ff" id="ff">
+      <button class="bbk" id="bk" onclick="goBack()" style="visibility:hidden">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/></svg>
+        رجوع
+      </button>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="bnxt" id="nb" onclick="goNext()">التالي ←</button>
       </div>
-      <div class="action-btns">
-        <button class="action-btn" onclick="copyDAX()">📋 DAX</button>
-        <button class="action-btn primary-action" onclick="downloadDAX()">⬇️ Download</button>
+    </div>
+  </div>
+
+  <!-- الجانب الأيمن: البريفيو -->
+  <div class="preview-side">
+    <div class="pvh">
+      <span class="pvlbl" dir="ltr">Live Preview</span>
+      <div class="pvtabs">
+        <button class="ptab on" onclick="swTab('svg',this)">المرئي</button>
+        <button class="ptab" onclick="swTab('dax',this)">كود DAX</button>
+        <button class="ptab" onclick="swTab('src',this)">كود SVG</button>
+      </div>
+    </div>
+    <div class="pvvp" id="svgPanel">
+      <div class="svc">
+        <div class="svw" id="svgWrap" style="width:560px;height:308px">
+          <div id="svgOutput" style="width:100%;height:100%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cpan" id="daxPanel">
+      <div class="cbar">
+        <div class="cbarleft"><span class="lbadge" dir="ltr">DAX</span>Power BI Measure</div>
+        <button class="cpbtn" onclick="copyDAX()">📋 نسخ</button>
+      </div>
+      <pre class="co" id="daxOut">-- اضغط "التالي" لتوليد كود DAX</pre>
+    </div>
+    <div class="cpan" id="srcPanel">
+      <div class="cbar">
+        <div class="cbarleft"><span class="lbadge g" dir="ltr">SVG</span>Embedded Source</div>
+        <button class="cpbtn" onclick="copySVG()">📋 نسخ</button>
+      </div>
+      <pre class="co" id="srcOut"></pre>
+    </div>
+    <div class="pvft">
+      <div class="pvstat">
+        <span class="pvlive"><span class="pvdot"></span>Live</span>
+        <span id="pfC">Bar Chart</span>
+        <span id="pfTh">Corporate</span>
+      </div>
+      <div class="abtns">
+        <button class="abtn" onclick="copyDAX()">📋 DAX</button>
+        <button class="abtn pa" onclick="dlDAX()">⬇️ تحميل</button>
       </div>
     </div>
   </div>
@@ -1114,1906 +383,10 @@ pre.code-out::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); borde
 
 <div class="toast" id="toast"></div>
 
-<script>
-/* ════════════════════════════════════════════════════════════════
-   ███████╗███████╗ ██████╗██╗   ██╗██████╗ ██╗████████╗██╗   ██╗
-   ██╔════╝██╔════╝██╔════╝██║   ██║██╔══██╗██║╚══██╔══╝╚██╗ ██╔╝
-   ███████╗█████╗  ██║     ██║   ██║██████╔╝██║   ██║    ╚████╔╝
-   ╚════██║██╔══╝  ██║     ██║   ██║██╔══██╗██║   ██║     ╚██╔╝
-   ███████║███████╗╚██████╗╚██████╔╝██║  ██║██║   ██║      ██║
-   ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝   ╚═╝      ╚═╝
-   MODULE: SECURITY — XSS & Injection Prevention
-════════════════════════════════════════════════════════════════ */
-const Security = (() => {
-  const ESC = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":"&#39;", '/':'&#x2F;', '`':'&#x60;', '=':'&#x3D;' };
-  const SVG_DANGEROUS = /<(script|iframe|object|embed|link|meta|base|form)[^>]*>/gi;
-  const JS_PROTOCOL   = /javascript\s*:/gi;
-  const DATA_URI      = /data\s*:/gi;
-  const EVENT_ATTRS   = /\son\w+\s*=/gi;
-
-  function escapeHTML(str) {
-    if (str == null) return '';
-    return String(str).replace(/[&<>"'`=/]/g, c => ESC[c] || c);
-  }
-
-  function sanitizeSVGText(str) {
-    if (str == null) return '';
-    return String(str)
-      .replace(SVG_DANGEROUS, '')
-      .replace(JS_PROTOCOL, '')
-      .replace(DATA_URI, '')
-      .replace(EVENT_ATTRS, '')
-      .replace(/[<>]/g, c => c === '<' ? '&lt;' : '&gt;');
-  }
-
-  function sanitizeInput(str, maxLen = 200) {
-    return String(str || '').slice(0, maxLen).replace(/[<>"'`]/g, '');
-  }
-
-  function sanitizeNumber(val, min, max, fallback) {
-    const n = parseFloat(val);
-    if (isNaN(n)) return fallback;
-    return Math.min(Math.max(n, min), max);
-  }
-
-  function sanitizeColor(str) {
-    const val = String(str || '#2563EB').trim();
-    if (/^#[0-9A-Fa-f]{3,8}$/.test(val)) return val;
-    if (/^rgba?\([^)]+\)$/.test(val)) return val;
-    if (/^transparent$/.test(val)) return val;
-    return '#2563EB';
-  }
-
-  return { escapeHTML, sanitizeSVGText, sanitizeInput, sanitizeNumber, sanitizeColor };
-})();
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: STATE MANAGEMENT
-════════════════════════════════════════════════════════════════ */
-const S = {
-  step: 0,
-  TOTAL_STEPS: 8,
-  chartType: 'bar',
-  theme: 'corporate',
-  color1: '#2563EB',
-  color2: '#7C3AED',
-  anim: 'fillBar',
-  currency: 'JOD',
-  data: [],
-  dax: '',
-  svgHTML: '',
-
-  // Autosave
-  save() {
-    try {
-      localStorage.setItem('dax_studio_state', JSON.stringify({
-        chartType: this.chartType, theme: this.theme,
-        color1: this.color1, color2: this.color2,
-        anim: this.anim, currency: this.currency, data: this.data
-      }));
-    } catch(e) {}
-  },
-  restore() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('dax_studio_state') || 'null');
-      if (saved) Object.assign(this, saved);
-    } catch(e) {}
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: CONFIGURATION DATA
-════════════════════════════════════════════════════════════════ */
-const CHARTS = [
-  { id:'bar',       label:'Bar Chart',   icon:'📊', sub:'Horizontal bars' },
-  { id:'column',    label:'Column',      icon:'📈', sub:'Vertical bars'   },
-  { id:'line',      label:'Line',        icon:'📉', sub:'Trend lines'     },
-  { id:'area',      label:'Area',        icon:'🌊', sub:'Filled trend'    },
-  { id:'pie',       label:'Pie',         icon:'🥧', sub:'Part of whole'   },
-  { id:'donut',     label:'Donut',       icon:'🍩', sub:'Ring segments'   },
-  { id:'kpi',       label:'KPI Cards',   icon:'💎', sub:'Key metrics'     },
-  { id:'gauge',     label:'Gauge',       icon:'⏱️', sub:'Progress arc'   },
-  { id:'radar',     label:'Radar',       icon:'🕸️', sub:'Multi-axis'     },
-  { id:'scatter',   label:'Scatter',     icon:'✦',  sub:'Correlation'    },
-  { id:'funnel',    label:'Funnel',      icon:'📐', sub:'Conversion flow' },
-  { id:'waterfall', label:'Waterfall',   icon:'🏔️', sub:'Running total'  },
-];
-
-const THEMES = [
-  { id:'corporate', label:'Corporate', bg:'transparent', c1:'#2563EB', c2:'#7C3AED', tm:'#1E293B', ts:'#64748B', strip:'linear-gradient(135deg,#2563EB,#7C3AED)' },
-  { id:'neon',      label:'Neon',      bg:'#060810',     c1:'#00E5FF', c2:'#FF00FF', tm:'#FFFFFF', ts:'#8B949E', strip:'linear-gradient(135deg,#00E5FF,#FF00FF)' },
-  { id:'dark',      label:'Dark Pro',  bg:'#0F172A',     c1:'#3B82F6', c2:'#6366F1', tm:'#F8FAFC', ts:'#94A3B8', strip:'linear-gradient(135deg,#3B82F6,#6366F1)' },
-  { id:'glass',     label:'Glass',     bg:'rgba(15,23,42,0.85)', c1:'#60A5FA', c2:'#C4B5FD', tm:'#FFFFFF', ts:'#CBD5E1', strip:'linear-gradient(135deg,#60A5FA,#C4B5FD)' },
-  { id:'cyber',     label:'Cyberpunk', bg:'#0D0221',     c1:'#FFEA00', c2:'#FF0090', tm:'#FFFFFF', ts:'#FF0090', strip:'linear-gradient(135deg,#FFEA00,#FF0090)' },
-  { id:'ocean',     label:'Ocean',     bg:'#0C4A6E',     c1:'#0EA5E9', c2:'#06B6D4', tm:'#E0F2FE', ts:'#7DD3FC', strip:'linear-gradient(135deg,#0EA5E9,#06B6D4)' },
-  { id:'sunset',    label:'Sunset',    bg:'#1C1917',     c1:'#F97316', c2:'#EF4444', tm:'#FEF3C7', ts:'#FCD34D', strip:'linear-gradient(135deg,#F97316,#EF4444)' },
-  { id:'minimal',   label:'Minimal',   bg:'#FFFFFF',     c1:'#18181B', c2:'#52525B', tm:'#09090B', ts:'#71717A', strip:'linear-gradient(135deg,#18181B,#52525B)' },
-];
-
-const PALETTE = ['#00E5FF','#FF00FF','#39FF14','#FFEA00','#FF3D00','#7D1DFF','#0088FF','#FF6B6B','#4ECDC4','#F59E0B'];
-
-const COLORS_PRIMARY  = ['#2563EB','#0EA5E9','#10B981','#F59E0B','#EF4444','#EC4899','#8B5CF6','#06B6D4','#64748B','#0F172A'];
-const COLORS_ACCENT   = ['#7C3AED','#6366F1','#F97316','#EF4444','#10B981','#0EA5E9','#EC4899','#A78BFA','#FFEA00','#94A3B8'];
-
-const ANIMS = [
-  { id:'fillBar',    label:'Bar Fill',     icon:'▶' },
-  { id:'drawLine',   label:'Draw Line',    icon:'✏️' },
-  { id:'fadeUp',     label:'Fade Up',      icon:'↑' },
-  { id:'scaleIn',    label:'Scale In',     icon:'⊕' },
-  { id:'bounceIn',   label:'Bounce In',    icon:'⚡' },
-  { id:'elastic',    label:'Elastic',      icon:'〜' },
-  { id:'comet',      label:'Comet Trail',  icon:'☄️' },
-  { id:'pulsate',    label:'Pulsate',      icon:'○' },
-  { id:'rotateIn',   label:'Rotate In',    icon:'↻' },
-  { id:'colorShift', label:'Color Shift',  icon:'🎨' },
-];
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: UTILITY FUNCTIONS
-════════════════════════════════════════════════════════════════ */
-const Utils = {
-  fmtN(v) {
-    v = +v;
-    if (isNaN(v)) return '0';
-    if (v >= 1000000) return (v / 1000000).toFixed(1) + 'M';
-    if (v >= 1000)    return Math.round(v / 1000) + 'K';
-    return Math.round(v).toLocaleString();
-  },
-
-  // Safe coordinate calculation — prevents NaN and division-by-zero
-  calcX(i, n, xMin, xMax) {
-    if (n <= 1) return (xMin + xMax) / 2;
-    return xMin + (i / (n - 1)) * (xMax - xMin);
-  },
-
-  calcY(val, maxV, minV, yTop, yBottom) {
-    if (maxV === minV) return (yTop + yBottom) / 2;
-    const pct = (val - minV) / (maxV - minV);
-    return yBottom - pct * (yBottom - yTop);
-  },
-
-  getEl: id => document.getElementById(id),
-  val: id => (document.getElementById(id) || {}).value || '',
-  checked: id => (document.getElementById(id) || {}).checked !== false,
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: ANIMATION ENGINE
-════════════════════════════════════════════════════════════════ */
-const AnimEngine = {
-  get(id, dur) {
-    const d = (dur || 1200) + 'ms';
-    const map = {
-      fillBar:    `@keyframes fillBar{to{stroke-dashoffset:0}}.anim{animation:fillBar ${d} cubic-bezier(.17,.67,.35,1.2) forwards;}`,
-      drawLine:   `@keyframes drawLine{to{stroke-dashoffset:0}}.main-line{stroke-dasharray:6000;stroke-dashoffset:6000;animation:drawLine ${d} cubic-bezier(.4,0,.2,1) forwards;}`,
-      fadeUp:     `@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}.anim{opacity:0;animation:fadeUp ${d} cubic-bezier(.4,0,.2,1) forwards;}`,
-      scaleIn:    `@keyframes scaleIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}.anim{animation:scaleIn ${d} cubic-bezier(.34,1.56,.64,1) forwards;transform-box:fill-box;transform-origin:center;}`,
-      bounceIn:   `@keyframes bIn{0%{transform:scaleY(0);transform-origin:bottom}60%{transform:scaleY(1.1)}100%{transform:scaleY(1)}}.anim{animation:bIn ${d} forwards;transform-box:fill-box;transform-origin:bottom;}`,
-      elastic:    `@keyframes elastic{0%{transform:scaleX(0)}70%{transform:scaleX(1.06)}100%{transform:scaleX(1)}}.anim{animation:elastic ${d} cubic-bezier(.68,-.55,.265,1.55) forwards;transform-box:fill-box;transform-origin:left;}`,
-      comet:      `@keyframes cometX{0%{stroke-dashoffset:280}100%{stroke-dashoffset:-80}}.anim{stroke-dasharray:55 225;animation:cometX 2.2s linear infinite;}`,
-      pulsate:    `@keyframes puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.65;transform:scale(1.05)}}.anim{animation:puls 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}`,
-      rotateIn:   `@keyframes rotIn{from{transform:rotate(-90deg) scale(0);opacity:0}to{transform:rotate(0) scale(1);opacity:1}}.anim{animation:rotIn ${d} cubic-bezier(.4,0,.2,1) forwards;transform-box:fill-box;transform-origin:center;}`,
-      colorShift: `@keyframes cShift{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(180deg)}}.anim{animation:cShift 4s linear infinite;}`,
-    };
-    return map[id] || map.fadeUp;
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: THEME ENGINE
-════════════════════════════════════════════════════════════════ */
-const ThemeEngine = {
-  get: () => THEMES.find(t => t.id === S.theme) || THEMES[0],
-  getColors() {
-    const t = this.get();
-    return { bg: t.bg, tm: t.tm, ts: t.ts, c1: S.color1, c2: S.color2 };
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: SVG RENDERING ENGINE
-   All coordinates are math-stable (handles n=0,1,2,many)
-════════════════════════════════════════════════════════════════ */
-const SVGEngine = {
-
-  head(W, H, bg, tm, ts, title, animCSS, extra = '') {
-    const safeTitle = Security.sanitizeSVGText(title);
-    const chartLabel = (CHARTS.find(c => c.id === S.chartType) || CHARTS[0]).label.toUpperCase();
-    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' style='font-family:Segoe UI,sans-serif;background:${Security.sanitizeColor(bg)};'>
-<defs>
-  <linearGradient id='g1' x1='0' y1='0' x2='1' y2='0'>
-    <stop offset='0%' stop-color='${S.color1}'/><stop offset='100%' stop-color='${S.color2}'/>
-  </linearGradient>
-  <linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'>
-    <stop offset='0%' stop-color='${S.color1}' stop-opacity='.28'/><stop offset='100%' stop-color='${S.color1}' stop-opacity='0'/>
-  </linearGradient>
-  <filter id='gf'><feGaussianBlur stdDeviation='5' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>
-  ${extra}
-</defs>
-<style>text{font-family:'Segoe UI',sans-serif;} ${animCSS} @keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-<text x='40' y='68' font-size='10' font-weight='700' fill='${ts}' letter-spacing='2.5' opacity='.7'>${chartLabel} — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='${tm}'>${safeTitle}</text>`;
-  },
-
-  bar(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const anim = AnimEngine.get(S.anim, dur);
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Bar Chart');
-
-    const PL=72, PT=148, PB=55;
-    const bMaxW = W - PL - 180;
-    const barH = Math.max(16, Math.min(28, (H - PT - PB) / data.length - 14));
-    const gap  = Math.max(barH + 10, (H - PT - PB) / data.length);
-    const maxV = Math.max(...data.map(r => +r.val), 1);
-    const total = data.reduce((s, r) => s + (+r.val), 0);
-
-    const bars = data.map((r, i) => {
-      const bw  = Math.max((+r.val / maxV) * bMaxW, 8);
-      const cy  = PT + i * gap;
-      const col = PALETTE[i % PALETTE.length];
-      const dly = i * 0.1;
-      const tip = Utils.checked('tooltips') ? `<title>${Security.sanitizeSVGText(r.label)}: ${Utils.fmtN(r.val)} ${S.currency}</title>` : '';
-      return `<g style='cursor:pointer'>
-  <text x='${PL}' y='${cy - 5}' font-size='12' font-weight='600' fill='${ts}'>${Security.sanitizeSVGText(r.label)}</text>
-  <rect x='${PL}' y='${cy}' width='${bMaxW}' height='${barH}' rx='5' fill='${col}' opacity='.07'/>
-  <rect x='${PL}' y='${cy}' width='${bw}' height='${barH}' rx='5' fill='${col}' opacity='.88' class='anim' style='animation-delay:${dly}s'>${tip}</rect>
-  <circle cx='${PL+bw}' cy='${cy+barH/2}' r='4' fill='#fff' stroke='${col}' stroke-width='2' class='anim' style='animation-delay:${dly+.22}s'/>
-  <text x='${PL+bw+11}' y='${cy+barH/2+5}' font-size='12' font-weight='700' fill='${col}' class='anim' style='animation-delay:${dly+.15}s'>${Utils.fmtN(r.val)}</text>
-</g>`;
-    }).join('');
-
-    const statX = W - 236;
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', anim) + `
-<rect x='${statX}' y='38' width='196' height='76' rx='13' fill='${ts}' fill-opacity='.06' stroke='${ts}' stroke-opacity='.1' stroke-width='1'/>
-<text x='${statX+14}' y='70' font-size='10' fill='${ts}' font-weight='700'>TOTAL</text>
-<text x='${statX+14}' y='103' font-size='27' font-weight='900' fill='${c1}'>${Utils.fmtN(total)} ${S.currency}</text>
-<line x1='${PL}' y1='${PT-16}' x2='${PL}' y2='${PT + data.length * gap}' stroke='${ts}' stroke-opacity='.15' stroke-width='1'/>
-${bars}
-</svg>`;
-  },
-
-  column(W, H, col) {
-    const { bg, tm, ts, c1 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const anim = AnimEngine.get(S.anim === 'fillBar' ? 'scaleIn' : S.anim, dur);
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Column Chart');
-
-    const PL=50, PT=145, PB=70, n=data.length;
-    const iH = H - PT - PB;
-    const slotW = Math.max((W - PL * 2) / n, 10);
-    const colW  = Math.min(60, slotW * 0.55);
-    const maxV  = Math.max(...data.map(r => +r.val), 1);
-    const total = data.reduce((s, r) => s + (+r.val), 0);
-
-    const gl = Utils.checked('showGrid') ? Array.from({length:4},(_,k)=>{
-      const y = PT + ((k+1)/4)*iH;
-      return `<line x1='${PL}' y1='${y}' x2='${W-PL}' y2='${y}' stroke='${ts}' stroke-opacity='.07' stroke-width='1' stroke-dasharray='4'/>`;
-    }).join('') : '';
-
-    const cols = data.map((r, i) => {
-      const bh  = Math.max((+r.val / maxV) * iH, 4);
-      const x   = PL + i * slotW + (slotW - colW) / 2;
-      const y   = PT + iH - bh;
-      const c   = PALETTE[i % PALETTE.length];
-      const dly = i * 0.08;
-      const tip = Utils.checked('tooltips') ? `<title>${Security.sanitizeSVGText(r.label)}: ${Utils.fmtN(r.val)}</title>` : '';
-      return `<g style='cursor:pointer'>
-  <rect x='${x}' y='${y}' width='${colW}' height='${bh}' rx='6' fill='${c}' opacity='.87' class='anim' style='animation-delay:${dly}s'>${tip}</rect>
-  <rect x='${x}' y='${y}' width='${colW}' height='${Math.min(bh,14)}' rx='6 6 0 0' fill='#ffffff' opacity='.18'/>
-  <text x='${x+colW/2}' y='${y-7}' text-anchor='middle' font-size='11' font-weight='700' fill='${c}'>${Utils.fmtN(r.val)}</text>
-  <text x='${x+colW/2}' y='${PT+iH+22}' text-anchor='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(r.label).substring(0,6)}</text>
-</g>`;
-    }).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', anim) + `
-${gl}
-<line x1='${PL}' y1='${PT+iH}' x2='${W-PL}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.2' stroke-width='1.5'/>
-${cols}
-</svg>`;
-  },
-
-  line(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Line Chart');
-
-    const PL=72, PT=148, PB=70;
-    const iW = W - PL - 60, iH = H - PT - PB;
-    const n = data.length;
-    const maxV = Math.max(...data.map(r => +r.val), 1);
-    const minV = Math.min(...data.map(r => +r.val), 0);
-    const hasV2 = data.some(r => +r.val2);
-
-    // Stable coordinate calculation
-    const pts  = data.map((r, i) => ({ x: Utils.calcX(i, n, PL, PL+iW), y: Utils.calcY(+r.val,  maxV, 0, PT, PT+iH) }));
-    const pts2 = hasV2 ? data.map((r, i) => ({ x: Utils.calcX(i, n, PL, PL+iW), y: Utils.calcY(+r.val2, maxV, 0, PT, PT+iH) })) : [];
-
-    const pathD  = n === 1 ? `M ${pts[0].x} ${pts[0].y}` : pts.map((p, i) => `${i===0?'M':'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
-    const path2D = pts2.length > 1 ? pts2.map((p, i) => `${i===0?'M':'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ') : '';
-
-    const gl = Utils.checked('showGrid') ? Array.from({length:4},(_,k)=>{
-      const y = PT + ((k+1)/4)*iH;
-      return `<line x1='${PL}' y1='${y}' x2='${PL+iW}' y2='${y}' stroke='${ts}' stroke-opacity='.07' stroke-width='1' stroke-dasharray='4'/>`;
-    }).join('') : '';
-
-    const showPt = Utils.checked('showPoints');
-    const circles = showPt ? pts.map((p, i) => {
-      const dly = i * 0.07;
-      return `<circle cx='${p.x.toFixed(2)}' cy='${p.y.toFixed(2)}' r='5' fill='#fff' stroke='${c1}' stroke-width='2.5' style='opacity:0;animation:fadeIn .4s ease ${(dly+.85).toFixed(2)}s forwards'/>
-<text x='${p.x.toFixed(2)}' y='${(p.y-13).toFixed(2)}' text-anchor='middle' font-size='11' font-weight='700' fill='${tm}' style='opacity:0;animation:fadeIn .35s ease ${(dly+.95).toFixed(2)}s forwards'>${Utils.fmtN(data[i].val)}</text>`;
-    }).join('') : '';
-
-    const xLabels = pts.map((p, i) =>
-      `<text x='${p.x.toFixed(2)}' y='${PT+iH+26}' text-anchor='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(data[i].label).substring(0,5)}</text>`
-    ).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', AnimEngine.get('drawLine', dur)) + `
-${gl}
-<line x1='${PL}' y1='${PT}' x2='${PL}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.12' stroke-width='1'/>
-<line x1='${PL}' y1='${PT+iH}' x2='${PL+iW}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.18' stroke-width='1.5'/>
-${path2D ? `<path d='${path2D}' fill='none' stroke='${c2}' stroke-width='2.5' stroke-dasharray='7 5' stroke-linecap='round' opacity='.5' class='main-line' style='animation-delay:.2s'/>` : ''}
-${n > 1 ? `<path class='main-line' d='${pathD}' fill='none' stroke='url(#g1)' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/>` : `<circle cx='${pts[0].x}' cy='${pts[0].y}' r='8' fill='${c1}'/>`}
-${circles}
-${xLabels}
-</svg>`;
-  },
-
-  area(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Area Chart');
-
-    const PL=72, PT=148, PB=70;
-    const iW = W - PL - 60, iH = H - PT - PB;
-    const n = data.length;
-    const maxV = Math.max(...data.map(r => Math.max(+r.val, +r.val2 || 0)), 1);
-    const hasV2 = data.some(r => +r.val2);
-
-    const pts  = data.map((r, i) => ({ x: Utils.calcX(i, n, PL, PL+iW), y: Utils.calcY(+r.val,  maxV, 0, PT, PT+iH) }));
-    const pts2 = hasV2 ? data.map((r, i) => ({ x: Utils.calcX(i, n, PL, PL+iW), y: Utils.calcY(+r.val2, maxV, 0, PT, PT+iH) })) : [];
-
-    const pathD  = pts.map((p, i) => `${i===0?'M':'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
-    const areaD  = `M ${pts[0].x.toFixed(2)} ${PT+iH} ${pts.map(p=>`L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ')} L ${pts[n-1].x.toFixed(2)} ${PT+iH} Z`;
-    const path2D = pts2.length > 1 ? pts2.map((p, i) => `${i===0?'M':'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ') : '';
-
-    const total  = data.reduce((s, r) => s + (+r.val), 0);
-    const growth = n > 1 ? ((+data[n-1].val - +data[0].val) / (+data[0].val || 1) * 100).toFixed(1) : '0.0';
-
-    const circles = Utils.checked('showPoints') ? pts.map((p, i) => {
-      const dly = i * 0.08;
-      return `<g class='anim' style='animation-delay:${(dly+.85).toFixed(2)}s'>
-  <circle cx='${p.x.toFixed(2)}' cy='${p.y.toFixed(2)}' r='5' fill='#fff' stroke='${c1}' stroke-width='2.5'/>
-  <text x='${p.x.toFixed(2)}' y='${(p.y-13).toFixed(2)}' text-anchor='middle' font-size='12' font-weight='700' fill='${tm}'>${Utils.fmtN(data[i].val)}</text>
-</g>`;
-    }).join('') : '';
-
-    const xLabels = pts.map((p, i) =>
-      `<text x='${p.x.toFixed(2)}' y='${PT+iH+26}' text-anchor='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(data[i].label).substring(0,6)}</text>`
-    ).join('');
-
-    const gl = Utils.checked('showGrid') ? Array.from({length:3},(_,k)=>{
-      const y = PT + ((k+1)/3)*iH;
-      return `<line x1='${PL}' y1='${y}' x2='${PL+iW}' y2='${y}' stroke='${ts}' stroke-opacity='.06' stroke-width='1' stroke-dasharray='4'/>`;
-    }).join('') : '';
-
-    const statX = W - 340;
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', AnimEngine.get('drawLine', dur) + ' @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}} .anim{opacity:0;animation:fadeUp .6s ease forwards;}') + `
-<rect x='${statX}' y='40' width='130' height='74' rx='12' fill='${ts}' fill-opacity='.07' stroke='${ts}' stroke-opacity='.12' stroke-width='1'/>
-<text x='${statX+13}' y='70' font-size='10' fill='${ts}' font-weight='700'>TOTAL</text>
-<text x='${statX+13}' y='103' font-size='25' font-weight='900' fill='${c1}'>${Utils.fmtN(total)}</text>
-<rect x='${statX+143}' y='40' width='130' height='74' rx='12' fill='${ts}' fill-opacity='.07' stroke='${ts}' stroke-opacity='.12' stroke-width='1'/>
-<text x='${statX+156}' y='70' font-size='10' fill='${ts}' font-weight='700'>GROWTH</text>
-<text x='${statX+156}' y='103' font-size='25' font-weight='900' fill='${+growth>=0?'#10B981':'#EF4444'}'>${+growth>=0?'+':''}${growth}%</text>
-${gl}
-<line x1='${PL}' y1='${PT+iH}' x2='${PL+iW}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.18' stroke-width='1.5'/>
-<path d='${areaD}' fill='url(#g2)'/>
-${path2D ? `<path d='M ${pts2[0].x.toFixed(2)} ${PT+iH} ${pts2.map(p=>`L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ')} L ${pts2[n-1].x.toFixed(2)} ${PT+iH} Z' fill='${c2}' fill-opacity='.1'/>
-<path d='${path2D}' fill='none' stroke='${c2}' stroke-width='2.5' stroke-dasharray='7 5' stroke-linecap='round' opacity='.5' class='main-line' style='animation-delay:.2s'/>` : ''}
-<path class='main-line' d='${pathD}' fill='none' stroke='url(#g1)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>
-${circles}
-${xLabels}
-</svg>`;
-  },
-
-  pie(W, H, col) {
-    const { bg, tm, ts, c1 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Pie Chart');
-
-    const CX = W * 0.36, CY = H * 0.55, R = Math.min(W, H) * 0.27;
-    const total = data.reduce((s, r) => s + (+r.val), 0) || 1;
-    let cum = 0;
-
-    const slices = data.map((r, i) => {
-      const pct = +r.val / total;
-      const s = cum; cum += pct;
-      const a1 = (s * 2 * Math.PI) - Math.PI / 2;
-      const a2 = ((cum - (data.length > 1 ? 0.007 : 0)) * 2 * Math.PI) - Math.PI / 2;
-      const sx = CX + R * Math.cos(a1), sy = CY + R * Math.sin(a1);
-      const ex = CX + R * Math.cos(a2), ey = CY + R * Math.sin(a2);
-      const lrg = pct > 0.5 ? 1 : 0;
-      const c = PALETTE[i % PALETTE.length];
-      const tip = Utils.checked('tooltips') ? `<title>${Security.sanitizeSVGText(r.label)}: ${(pct*100).toFixed(1)}%</title>` : '';
-      return `<path d='M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${R} ${R} 0 ${lrg} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}' fill='none' stroke='${c}' stroke-width='40' stroke-linecap='round' style='opacity:0;animation:fadeIn ${dur}ms ease ${i*.1}s forwards'>${tip}</path>`;
-    }).join('');
-
-    const legends = data.slice(0, 8).map((r, i) => {
-      const c = PALETTE[i % PALETTE.length];
-      const ly = 155 + i * 32;
-      return `<circle cx='${(W*.73+6).toFixed(0)}' cy='${ly}' r='6' fill='${c}' style='opacity:0;animation:fadeIn .5s ease ${i*.1+.6}s forwards'/>
-<text x='${(W*.73+20).toFixed(0)}' y='${ly+5}' font-size='12' fill='${ts}' style='opacity:0;animation:fadeIn .5s ease ${i*.1+.7}s forwards'>${Security.sanitizeSVGText(r.label).substring(0,14)}</text>
-<text x='${W-24}' y='${ly+5}' text-anchor='end' font-size='12' font-weight='700' fill='${tm}' style='opacity:0;animation:fadeIn .5s ease ${i*.1+.7}s forwards'>${(+r.val/total*100).toFixed(1)}%</text>`;
-    }).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', '') + `
-<circle cx='${CX}' cy='${CY}' r='${R+22}' fill='${ts}' opacity='.05'/>
-${data.length === 1 ? `<circle cx='${CX}' cy='${CY}' r='${R}' fill='none' stroke='${PALETTE[0]}' stroke-width='40'/>` : slices}
-<text x='${CX}' y='${CY-10}' font-size='10' fill='${ts}' text-anchor='middle' font-weight='700'>TOTAL</text>
-<text x='${CX}' y='${CY+22}' font-size='28' font-weight='900' fill='${c1}' text-anchor='middle'>${Utils.fmtN(total)}</text>
-<line x1='${(W*.70).toFixed(0)}' y1='130' x2='${W-20}' y2='130' stroke='${ts}' stroke-opacity='.15' stroke-width='1'/>
-${legends}
-</svg>`;
-  },
-
-  donut(W, H, col) {
-    const { bg, tm, ts, c1 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Donut Chart');
-
-    const CX = W * 0.38, CY = H * 0.55, R = Math.min(W, H) * 0.24, SW = 34;
-    const total = data.reduce((s, r) => s + (+r.val), 0) || 1;
-    let cum = 0;
-
-    const slices = data.map((r, i) => {
-      const pct = +r.val / total;
-      const s = cum; cum += pct;
-      const a1 = (s * 2 * Math.PI) - Math.PI / 2;
-      const a2 = ((cum - (data.length > 1 ? 0.006 : 0)) * 2 * Math.PI) - Math.PI / 2;
-      const sx = CX + R * Math.cos(a1), sy = CY + R * Math.sin(a1);
-      const ex = CX + R * Math.cos(a2), ey = CY + R * Math.sin(a2);
-      const c = PALETTE[i % PALETTE.length];
-      const tip = Utils.checked('tooltips') ? `<title>${Security.sanitizeSVGText(r.label)}: ${(pct*100).toFixed(1)}%</title>` : '';
-      return `<path d='M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${R} ${R} 0 ${pct>.5?1:0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}' fill='none' stroke='${c}' stroke-width='${SW}' stroke-linecap='round' style='filter:drop-shadow(0 0 4px ${c}50);opacity:0;animation:fadeIn ${dur}ms ease ${i*.1}s forwards'>${tip}</path>`;
-    }).join('');
-
-    const legends = data.slice(0, 8).map((r, i) => {
-      const c = PALETTE[i % PALETTE.length]; const ly = 160 + i * 34;
-      return `<circle cx='${(W*.74+6).toFixed(0)}' cy='${ly}' r='7' fill='${c}'/>
-<text x='${(W*.74+21).toFixed(0)}' y='${ly+5}' font-size='12' fill='${ts}'>${Security.sanitizeSVGText(r.label).substring(0,13)}</text>
-<text x='${W-24}' y='${ly+5}' text-anchor='end' font-size='13' font-weight='700' fill='${c}'>${(+r.val/total*100).toFixed(1)}%</text>`;
-    }).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', '') + `
-<circle cx='${CX}' cy='${CY}' r='${R}' fill='none' stroke='${ts}' stroke-opacity='.07' stroke-width='${SW+4}'/>
-${data.length === 1 ? `<circle cx='${CX}' cy='${CY}' r='${R}' fill='none' stroke='${PALETTE[0]}' stroke-width='${SW}'/>` : slices}
-<text x='${CX}' y='${CY-10}' font-size='10' fill='${ts}' text-anchor='middle' font-weight='700'>TOTAL</text>
-<text x='${CX}' y='${CY+24}' font-size='30' font-weight='900' fill='${c1}' text-anchor='middle'>${Utils.fmtN(total)}</text>
-${legends}
-</svg>`;
-  },
-
-  kpi(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const data = S.data.filter(r => r.label);
-    const n = Math.min(data.length || 1, 6);
-    const cw = (W - 60) / n - 14, ch = H - 80;
-
-    const cards = (data.length ? data.slice(0, 6) : [{label:'KPI Value', val:0}]).map((r, i) => {
-      const x = 30 + i * (cw + 14);
-      const c = i === 0 ? c1 : i === 1 ? c2 : PALETTE[(i+2) % PALETTE.length];
-      return `<rect x='${x}' y='28' width='${cw}' height='${ch}' rx='18' fill='${tm}' fill-opacity='.04' stroke='${c}' stroke-opacity='.2' stroke-width='1.5' style='opacity:0;animation:fadeIn .6s ease ${i*.1}s forwards'/>
-<rect x='${x}' y='${H-20}' width='${cw}' height='4' rx='2' fill='${c}' opacity='.75'/>
-<text x='${x+cw/2}' y='${H*.38+10}' text-anchor='middle' font-size='10' font-weight='700' fill='${ts}' letter-spacing='1.5'>${Security.sanitizeSVGText(r.label).toUpperCase().substring(0,10)}</text>
-<text x='${x+cw/2}' y='${H*.65}' text-anchor='middle' font-size='28' font-weight='900' fill='${tm}'>${Utils.fmtN(r.val)}</text>`;
-    }).join('');
-
-    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' style='font-family:Segoe UI,sans-serif;background:${Security.sanitizeColor(bg)};'>
-<style>@keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-${cards}</svg>`;
-  },
-
-  gauge(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const val = +(S.data[0]?.val || 75);
-    const max = +(S.data[1]?.val || 100) || 100;
-    const pct = Math.min(Math.max(val / max, 0), 1);
-    const CX = W / 2, CY = H * 0.62, R = Math.min(W, H) * 0.33;
-    const a0 = Math.PI * 0.75, aRng = Math.PI * 1.5;
-    const aEnd = a0 + aRng * pct;
-    const sx = CX + R * Math.cos(a0),       sy = CY + R * Math.sin(a0);
-    const bx = CX + R * Math.cos(a0+aRng),  by = CY + R * Math.sin(a0+aRng);
-    const px = CX + R * Math.cos(aEnd),     py = CY + R * Math.sin(aEnd);
-    const circ = 2 * Math.PI * R;
-    const dashLen = circ * pct * 0.75;
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Gauge', `@keyframes fillG{to{stroke-dashoffset:0}} .gauge-p{stroke-dasharray:${dashLen.toFixed(2)} ${(circ*.75-dashLen).toFixed(2)};stroke-dashoffset:${dashLen.toFixed(2)};animation:fillG ${dur}ms cubic-bezier(.4,0,.2,1) forwards;}`) + `
-<path d='M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${R} ${R} 0 1 1 ${bx.toFixed(2)} ${by.toFixed(2)}' fill='none' stroke='${ts}' stroke-opacity='.12' stroke-width='26' stroke-linecap='round'/>
-<path class='gauge-p' d='M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${R} ${R} 0 ${pct>.666?1:0} 1 ${px.toFixed(2)} ${py.toFixed(2)}' fill='none' stroke='url(#g1)' stroke-width='26' stroke-linecap='round' filter='url(#gf)'/>
-<circle cx='${CX}' cy='${CY}' r='10' fill='${c1}'/>
-<text x='${CX}' y='${CY-18}' font-size='48' font-weight='900' fill='${tm}' text-anchor='middle'>${Math.round(pct*100)}%</text>
-<text x='${CX}' y='${CY+18}' font-size='13' fill='${ts}' text-anchor='middle'>${Utils.fmtN(val)} / ${Utils.fmtN(max)} ${S.currency}</text>
-</svg>`;
-  },
-
-  radar(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Radar Chart');
-
-    const CX = W / 2, CY = H * 0.56, R = Math.min(W, H) * 0.3;
-    const n = data.length, maxV = Math.max(...data.map(r => +r.val), 1);
-    const angs = data.map((_, i) => (2 * Math.PI * i / n) - Math.PI / 2);
-
-    const web = Array.from({length:5}, (_, k) => {
-      const r = R * (k + 1) / 5;
-      const pts = angs.map(a => `${(CX + r * Math.cos(a)).toFixed(2)},${(CY + r * Math.sin(a)).toFixed(2)}`).join(' ');
-      return `<polygon points='${pts}' fill='none' stroke='${ts}' stroke-opacity='.1' stroke-width='1'/>`;
-    }).join('') + angs.map(a => `<line x1='${CX}' y1='${CY}' x2='${(CX+R*Math.cos(a)).toFixed(2)}' y2='${(CY+R*Math.sin(a)).toFixed(2)}' stroke='${ts}' stroke-opacity='.1' stroke-width='1'/>`).join('');
-
-    const dataPts = data.map((r, i) => {
-      const p = +r.val / maxV;
-      return `${(CX + R * p * Math.cos(angs[i])).toFixed(2)},${(CY + R * p * Math.sin(angs[i])).toFixed(2)}`;
-    }).join(' ');
-
-    const labels = data.map((r, i) => {
-      const lx = CX + (R + 28) * Math.cos(angs[i]);
-      const ly = CY + (R + 28) * Math.sin(angs[i]);
-      return `<text x='${lx.toFixed(2)}' y='${(ly+4).toFixed(2)}' text-anchor='middle' dominant-baseline='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(r.label).substring(0,7)}</text>`;
-    }).join('');
-
-    const circs = Utils.checked('showPoints') ? data.map((r, i) => {
-      const p = +r.val / maxV;
-      return `<circle cx='${(CX+R*p*Math.cos(angs[i])).toFixed(2)}' cy='${(CY+R*p*Math.sin(angs[i])).toFixed(2)}' r='5' fill='#fff' stroke='${c1}' stroke-width='2'/>`;
-    }).join('') : '';
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', `@keyframes fadeIn{from{opacity:0}to{opacity:1}}`) + `
-${web}
-<polygon points='${dataPts}' fill='${c1}' fill-opacity='.15' stroke='${c1}' stroke-width='2.5' stroke-linejoin='round' style='opacity:0;animation:fadeIn ${dur}ms ease forwards'/>
-<polygon points='${dataPts}' fill='none' stroke='url(#g1)' stroke-width='2.5' stroke-linejoin='round'/>
-${circs}
-${labels}
-</svg>`;
-  },
-
-  scatter(W, H, col) {
-    const { bg, tm, ts, c1 } = col;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Scatter Plot');
-
-    const PL=72, PT=148, PB=70;
-    const iW = W - PL - 60, iH = H - PT - PB;
-    const n = data.length;
-    const maxV = Math.max(...data.map(r => +r.val), 1);
-    const maxV2 = Math.max(...data.map(r => +r.val2 || 20), 1);
-
-    const dots = data.map((r, i) => {
-      const x = Utils.calcX(i, n, PL, PL + iW);
-      const y = Utils.calcY(+r.val, maxV, 0, PT, PT + iH);
-      const sz = Math.max(7, Math.min(22, (+r.val2 || 20) / maxV2 * 20 + 6));
-      const c = PALETTE[i % PALETTE.length];
-      const tip = Utils.checked('tooltips') ? `<title>${Security.sanitizeSVGText(r.label)}: ${Utils.fmtN(r.val)}</title>` : '';
-      return `<circle cx='${x.toFixed(2)}' cy='${y.toFixed(2)}' r='${sz}' fill='${c}' opacity='.72' style='filter:drop-shadow(0 0 4px ${c}50)'>${tip}</circle>
-<text x='${x.toFixed(2)}' y='${(y-sz-5).toFixed(2)}' text-anchor='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(r.label).substring(0,5)}</text>`;
-    }).join('');
-
-    const gl = Utils.checked('showGrid') ? Array.from({length:4},(_,k)=>`<line x1='${PL}' y1='${(PT+((k+1)/4)*iH).toFixed(2)}' x2='${PL+iW}' y2='${(PT+((k+1)/4)*iH).toFixed(2)}' stroke='${ts}' stroke-opacity='.07' stroke-width='1' stroke-dasharray='4'/>`).join('') : '';
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', '') + `
-${gl}
-<line x1='${PL}' y1='${PT}' x2='${PL}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.15' stroke-width='1'/>
-<line x1='${PL}' y1='${PT+iH}' x2='${PL+iW}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.15' stroke-width='1'/>
-${dots}
-</svg>`;
-  },
-
-  funnel(W, H, col) {
-    const { bg, tm, ts } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Funnel Chart');
-
-    const maxV = +(data[0]?.val) || 1;
-    const segH = (H - 180) / data.length;
-    const CX = W / 2, mW = W * 0.54;
-
-    const segs = data.map((r, i) => {
-      const pct = +r.val / maxV;
-      const np  = data[i+1] ? +data[i+1].val / maxV : pct * 0.55;
-      const w = mW * pct, nw = mW * np;
-      const y = 155 + i * segH;
-      const c = PALETTE[i % PALETTE.length];
-      const pts = `${CX-w/2},${y} ${CX+w/2},${y} ${CX+nw/2},${y+segH} ${CX-nw/2},${y+segH}`;
-      return `<polygon points='${pts}' fill='${c}' fill-opacity='.82' style='opacity:0;animation:fadeIn .6s ease ${i*.12}s forwards'/>
-<text x='${CX}' y='${y+segH/2+5}' text-anchor='middle' font-size='13' font-weight='700' fill='#fff'>${Security.sanitizeSVGText(r.label)}: ${Utils.fmtN(r.val)}</text>`;
-    }).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', '') + segs + '</svg>';
-  },
-
-  waterfall(W, H, col) {
-    const { bg, tm, ts, c1, c2 } = col;
-    const dur = +Utils.val('animDur') || 1200;
-    const data = S.data.filter(r => r.label && +r.val);
-    if (!data.length) return this.empty(W, H, bg, tm, ts, 'Waterfall Chart');
-
-    const PL=55, PT=148, PB=70;
-    const iW = W - PL * 2, iH = H - PT - PB;
-    const n = data.length;
-    const maxTot = data.reduce((s, r) => s + Math.abs(+r.val), 0) * 1.2 || 1;
-    const cw = Math.min(65, iW / n - 8);
-    let run = 0;
-
-    const gl = Utils.checked('showGrid') ? Array.from({length:4},(_,k)=>`<line x1='${PL}' y1='${(PT+((k+1)/4)*iH).toFixed(2)}' x2='${W-PL}' y2='${(PT+((k+1)/4)*iH).toFixed(2)}' stroke='${ts}' stroke-opacity='.07' stroke-width='1' stroke-dasharray='4'/>`).join('') : '';
-
-    const bars = data.map((r, i) => {
-      const v = +r.val;
-      const base = PT + iH - (run / maxTot) * iH;
-      const bh = Math.max(Math.abs(v / maxTot) * iH, 3);
-      const by = v >= 0 ? base - bh : base;
-      const x = PL + i * (iW / n) + (iW / n - cw) / 2;
-      run += v;
-      const c = v >= 0 ? c1 : c2;
-      return `<rect x='${x.toFixed(2)}' y='${by.toFixed(2)}' width='${cw}' height='${bh.toFixed(2)}' rx='5' fill='${c}' opacity='.85' style='opacity:0;animation:fadeIn .6s ease ${i*.1}s forwards'/>
-<text x='${(x+cw/2).toFixed(2)}' y='${(by-7).toFixed(2)}' text-anchor='middle' font-size='11' font-weight='700' fill='${c}'>${v>0?'+':''}${Utils.fmtN(v)}</text>
-<text x='${(x+cw/2).toFixed(2)}' y='${PT+iH+22}' text-anchor='middle' font-size='11' fill='${ts}'>${Security.sanitizeSVGText(r.label).substring(0,5)}</text>`;
-    }).join('');
-
-    return this.head(W, H, bg, tm, ts, Utils.val('chartTitle') || 'Chart', '') + `
-${gl}
-<line x1='${PL}' y1='${PT+iH}' x2='${W-PL}' y2='${PT+iH}' stroke='${ts}' stroke-opacity='.18' stroke-width='1.5'/>
-${bars}
-</svg>`;
-  },
-
-  empty(W, H, bg, tm, ts, label) {
-    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' style='background:${Security.sanitizeColor(bg)};'>
-<text x='${W/2}' y='${H/2-10}' text-anchor='middle' font-size='14' fill='${ts}' font-family='Segoe UI,sans-serif'>${label}</text>
-<text x='${W/2}' y='${H/2+14}' text-anchor='middle' font-size='11' fill='${ts}' font-family='Segoe UI,sans-serif' opacity='.6'>Add data rows on Step 6 to see the chart</text>
-</svg>`;
-  },
-
-  generate() {
-    const W   = Security.sanitizeNumber(Utils.val('canvasW'), 400, 3000, 1150);
-    const H   = Security.sanitizeNumber(Utils.val('canvasH'), 200, 2000, 610);
-    const col = ThemeEngine.getColors();
-
-    const map = {
-      bar:       () => this.bar(W, H, col),
-      column:    () => this.column(W, H, col),
-      line:      () => this.line(W, H, col),
-      area:      () => this.area(W, H, col),
-      pie:       () => this.pie(W, H, col),
-      donut:     () => this.donut(W, H, col),
-      kpi:       () => this.kpi(W, H, col),
-      gauge:     () => this.gauge(W, H, col),
-      radar:     () => this.radar(W, H, col),
-      scatter:   () => this.scatter(W, H, col),
-      funnel:    () => this.funnel(W, H, col),
-      waterfall: () => this.waterfall(W, H, col),
-    };
-    return (map[S.chartType] || map.bar)();
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: DAX GENERATOR — CHART-SPECIFIC (CRITICAL FIX)
-   Each chart type generates its own unique, correct DAX measure
-════════════════════════════════════════════════════════════════ */
-const DAXGen = {
-  // Shared header block
-  _header(chartLabel) {
-    const t = ThemeEngine.get();
-    const c1 = Security.sanitizeColor(S.color1);
-    const c2 = Security.sanitizeColor(S.color2);
-    const measure  = Security.sanitizeInput(Utils.val('measureName'), 100) || 'My_Chart';
-    const table    = Security.sanitizeInput(Utils.val('tableName'), 100) || 'Master';
-    const title    = Security.sanitizeInput(Utils.val('chartTitle'), 200) || 'Chart';
-    const dur      = Security.sanitizeNumber(Utils.val('animDur'), 100, 10000, 1200);
-    const W        = Security.sanitizeNumber(Utils.val('canvasW'), 400, 3000, 1150);
-    const H        = Security.sanitizeNumber(Utils.val('canvasH'), 200, 2000, 610);
-    const topN     = Security.sanitizeNumber(Utils.val('topN'), 1, 100, 6);
-    const animCSS  = AnimEngine.get(S.anim, dur).replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-    return { measure, table, title, dur, W, H, topN, animCSS,
-      c1, c2, bg: t.bg, tm: t.tm, ts: t.ts,
-      xf: Security.sanitizeInput(Utils.val('xField'), 100) || '[Month Name]',
-      ym: Security.sanitizeInput(Utils.val('yMeasure'), 100) || '[Total Sales]',
-      y2m: Security.sanitizeInput(Utils.val('y2Measure'), 100),
-      cur: S.currency,
-      isblank: Utils.checked('isblankGuard'),
-      topnF:   Utils.checked('topNFilter'),
-      hover:   Utils.checked('hoverFx'),
-      tips:    Utils.checked('tooltips'),
-      grid:    Utils.checked('showGrid'),
-      points:  Utils.checked('showPoints'),
-    };
-  },
-
-  _commonVars(p) {
-    return `-- ─── 1. COLOR SYSTEM ─────────────────────────────────
-VAR MainColor   = "${p.c1}"
-VAR AccentColor = "${p.c2}"
-VAR BG          = "${p.bg}"
-VAR TextMain    = "${p.tm}"
-VAR TextSoft    = "${p.ts}"
-VAR LineColor   = "#E2E8F0"
-
--- ─── 2. CANVAS ─────────────────────────────────────────
-VAR W = ${p.W}
-VAR H = ${p.H}
-
--- ─── 3. MEASURES ───────────────────────────────────────
-VAR vMain   = ${p.ym}
-${p.y2m ? `VAR vSecond = ${p.y2m}` : '-- VAR vSecond = [Your Secondary Measure]'}
-${p.isblank ? `VAR vSafeMain = IF(ISBLANK(vMain), 0, vMain)` : ''}
-
--- ─── 4. RAW DATA ────────────────────────────────────────
-VAR RawData =
-    FILTER(
-        ADDCOLUMNS(
-            SUMMARIZE('${p.table}', '${p.table}'${p.xf}),
-            "Val",  ${p.ym}${p.y2m ? `,
-            "Val2", ${p.y2m}` : ''}
-        ),
-        [Val] > 0${p.isblank ? ' && NOT(ISBLANK([Val]))' : ''}
-    )
-
-${p.topnF ? `VAR TopData  = TOPN(${p.topN}, RawData, [Val], DESC)` : 'VAR TopData = RawData'}
-VAR MaxVal   = MAXX(TopData, [Val])
-VAR TotalVal = SUMX(TopData, [Val])
-VAR RowCount = COUNTROWS(TopData)`;
-  },
-
-  _fmtBlock(p) {
-    return `-- ─── FORMAT HELPER ─────────────────────────────────────
-VAR TotalFmt =
-    IF(TotalVal >= 1000000,
-        FORMAT(TotalVal / 1000000, "0.0") & "M ${p.cur}",
-        FORMAT(TotalVal / 1000, "0") & "K ${p.cur}"
-    )`;
-  },
-
-  _palette() {
-    return `-- ─── COLOR PALETTE ─────────────────────────────────────
-VAR Color1  = "${PALETTE[0]}"
-VAR Color2  = "${PALETTE[1]}"
-VAR Color3  = "${PALETTE[2]}"
-VAR Color4  = "${PALETTE[3]}"
-VAR Color5  = "${PALETTE[4]}"
-VAR Color6  = "${PALETTE[5]}"
-VAR Color7  = "${PALETTE[6]}"`;
-  },
-
-  _colorSwitch() {
-    return `SWITCH(MOD(RANKX(TopData, [Val], , DESC, DENSE), 7),
-            1, "${PALETTE[0]}", 2, "${PALETTE[1]}", 3, "${PALETTE[2]}",
-            4, "${PALETTE[3]}", 5, "${PALETTE[4]}", 6, "${PALETTE[5]}",
-            0, MainColor, AccentColor)`;
-  },
-
-  // ── BAR CHART DAX ──────────────────────────────────────────
-  bar() {
-    const p = this._header('BAR CHART');
-    return `-- =====================================================
--- BAR CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. RANKED DATA ─────────────────────────────────────
-VAR RankedData =
-    ADDCOLUMNS(TopData,
-        "Rank",  RANKX(TopData, [Val], , DESC, DENSE),
-        "Pct",   DIVIDE([Val], TotalVal, 0),
-        "Color", ${this._colorSwitch()}
-    )
-
--- ─── 6. CHART GEOMETRY ──────────────────────────────────
-VAR PadL    = 72
-VAR PadT    = 148
-VAR BarH    = 22
-VAR BarGap  = 52
-VAR BarMaxW = ${p.W} - PadL - 180
-VAR AnimDur = "${p.dur}ms"
-
--- ─── 7. BAR HTML ────────────────────────────────────────
-VAR BarsHTML =
-    CONCATENATEX(
-        RankedData,
-        VAR Rank   = [Rank]
-        VAR BW     = MAX(DIVIDE([Val], MaxVal, 0) * BarMaxW, 8)
-        VAR CY     = PadT + (Rank - 1) * BarGap
-        VAR Color  = [Color]
-        VAR Delay  = (Rank - 1) * 0.1
-        VAR FmtV   = IF([Val] >= 1000000,
-                        FORMAT([Val]/1000000,"0.0") & "M",
-                        FORMAT([Val]/1000,"0") & "K"
-                    ) & " ${p.cur}"
-        RETURN
-        "<g style='cursor:pointer'>"
-        & "<text x='" & PadL & "' y='" & (CY - 5) & "' font-size='12' font-weight='600' fill='" & TextSoft & "'>"
-            & '${p.table}'${p.xf} & "</text>"
-        & "<rect x='" & PadL & "' y='" & CY & "' width='" & BarMaxW & "' height='" & BarH & "' rx='5' fill='" & Color & "' opacity='.07'/>"
-        & "<rect x='" & PadL & "' y='" & CY & "' width='" & BW & "' height='" & BarH & "' rx='5' fill='" & Color & "' opacity='.88' class='anim' style='animation-delay:" & Delay & "s'>"
-${p.tips ? "            & \"<title>\" & '"+p.table+"'"+p.xf+" & \": \" & FmtV & \"</title>\"" : ''}
-        & "</rect>"
-        & "<circle cx='" & (PadL + BW) & "' cy='" & (CY + BarH/2) & "' r='4' fill='#FFFFFF' stroke='" & Color & "' stroke-width='2' class='anim' style='animation-delay:" & (Delay + 0.22) & "s'/>"
-        & "<text x='" & (PadL + BW + 11) & "' y='" & (CY + BarH/2 + 5) & "' font-size='12' font-weight='700' fill='" & Color & "' class='anim' style='animation-delay:" & (Delay + 0.15) & "s'>" & FmtV & "</text>"
-        & "</g>",
-        "", [Rank], ASC
-    )
-
-${this._fmtBlock(p)}
-
--- ─── 8. RETURN ──────────────────────────────────────────
-RETURN
-"
-<style>
-    text { font-family: 'Segoe UI', sans-serif; }
-    ${p.animCSS}
-${p.hover ? `    g:hover rect:nth-child(2) { opacity: 0.97; }` : ''}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<defs>
-    <linearGradient id='g1' x1='0' y1='0' x2='1' y2='0'>
-        <stop offset='0%' stop-color='" & MainColor & "'/>
-        <stop offset='100%' stop-color='" & AccentColor & "'/>
-    </linearGradient>
-</defs>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>BAR CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-<rect x='" & (W - 236) & "' y='38' width='196' height='76' rx='13' fill='" & TextSoft & "' fill-opacity='.06' stroke='" & TextSoft & "' stroke-opacity='.1' stroke-width='1'/>
-<text x='" & (W - 222) & "' y='70' font-size='10' fill='" & TextSoft & "' font-weight='700'>TOTAL</text>
-<text x='" & (W - 222) & "' y='103' font-size='27' font-weight='900' fill='" & MainColor & "'>" & TotalFmt & "</text>
-<line x1='" & PadL & "' y1='" & (PadT - 16) & "' x2='" & PadL & "' y2='" & (PadT + RowCount * BarGap) & "' stroke='" & TextSoft & "' stroke-opacity='.15' stroke-width='1'/>
-" & BarsHTML & "
-</svg>
-"`;
-  },
-
-  // ── COLUMN CHART DAX ───────────────────────────────────────
-  column() {
-    const p = this._header('COLUMN CHART');
-    return `-- =====================================================
--- COLUMN CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. RANKED DATA ─────────────────────────────────────
-VAR RankedData =
-    ADDCOLUMNS(TopData,
-        "Rank",  RANKX(TopData, [Val], , DESC, DENSE),
-        "Color", ${this._colorSwitch()}
-    )
-
--- ─── 6. CHART GEOMETRY ──────────────────────────────────
-VAR PadL   = 50
-VAR PadT   = 145
-VAR PadB   = 70
-VAR InnerH = ${p.H} - PadT - PadB
-VAR InnerW = ${p.W} - PadL * 2
-VAR SlotW  = DIVIDE(InnerW, RowCount, InnerW)
-VAR ColW   = MIN(60, SlotW * 0.55)
-
--- ─── 7. COLUMNS HTML ────────────────────────────────────
-VAR ColsHTML =
-    CONCATENATEX(
-        RankedData,
-        VAR Rank  = [Rank]
-        VAR BH    = MAX(DIVIDE([Val], MaxVal, 0) * InnerH, 4)
-        VAR X     = PadL + (Rank - 1) * SlotW + (SlotW - ColW) / 2
-        VAR Y     = PadT + InnerH - BH
-        VAR Color = [Color]
-        VAR Delay = (Rank - 1) * 0.08
-        VAR FmtV  = IF([Val]>=1000000, FORMAT([Val]/1000000,"0.0")&"M", FORMAT([Val]/1000,"0")&"K") & " ${p.cur}"
-        RETURN
-        "<g style='cursor:pointer'>"
-        & "<rect x='" & X & "' y='" & Y & "' width='" & ColW & "' height='" & BH & "' rx='6' fill='" & Color & "' opacity='.87' class='anim' style='animation-delay:" & Delay & "s'>"
-${p.tips ? "            & \"<title>\" & '"+p.table+"'"+p.xf+" & \": \" & FmtV & \"</title>\"" : ''}
-        & "</rect>"
-        & "<text x='" & (X + ColW/2) & "' y='" & (Y - 7) & "' text-anchor='middle' font-size='11' font-weight='700' fill='" & Color & "'>" & FmtV & "</text>"
-        & "<text x='" & (X + ColW/2) & "' y='" & (PadT + InnerH + 22) & "' text-anchor='middle' font-size='11' fill='" & TextSoft & "'>"
-            & LEFT('${p.table}'${p.xf}, 6) & "</text>"
-        & "</g>",
-        "", [Rank], ASC
-    )
-
--- ─── 8. RETURN ──────────────────────────────────────────
-RETURN
-"
-<style>
-    text { font-family: 'Segoe UI', sans-serif; }
-    @keyframes scaleIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-    .anim{animation:scaleIn ${p.dur}ms cubic-bezier(.34,1.56,.64,1) forwards;transform-box:fill-box;transform-origin:bottom;}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>COLUMN CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-<line x1='" & PadL & "' y1='" & (PadT + InnerH) & "' x2='" & (PadL + InnerW) & "' y2='" & (PadT + InnerH) & "' stroke='" & TextSoft & "' stroke-opacity='.2' stroke-width='1.5'/>
-" & ColsHTML & "
-</svg>
-"`;
-  },
-
-  // ── LINE CHART DAX ──────────────────────────────────────────
-  line() {
-    const p = this._header('LINE CHART');
-    const hasY2 = !!p.y2m;
-    return `-- =====================================================
--- LINE CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. SORT & INDEX ────────────────────────────────────
-VAR SortedData =
-    ADDCOLUMNS(TopData,
-        "Idx", RANKX(TopData, ${p.ym}, , ASC, DENSE)
-    )
-
--- ─── 6. CHART GEOMETRY ──────────────────────────────────
-VAR PadL   = 72
-VAR PadT   = 148
-VAR PadB   = 70
-VAR InnerW = ${p.W} - PadL - 60
-VAR InnerH = ${p.H} - PadT - PadB
-VAR N      = RowCount
-
--- ─── 7. POINT COORDINATES ───────────────────────────────
-VAR Points =
-    ADDCOLUMNS(SortedData,
-        "PX", PadL + DIVIDE([Idx] - 1, IF(N <= 1, 1, N - 1), 0) * InnerW,
-        "PY", (PadT + InnerH) - DIVIDE([Val], MaxVal, 0) * InnerH${hasY2 ? `,
-        "PY2", (PadT + InnerH) - DIVIDE([Val2], MaxVal, 0) * InnerH` : ''}
-    )
-
-VAR PathD  = CONCATENATEX(Points, IF([Idx]=1,"M ","L ") & [PX] & "," & [PY], " ", [Idx], ASC)
-${hasY2 ? `VAR PathD2 = CONCATENATEX(FILTER(Points, NOT ISBLANK([Val2])), IF([Idx]=1,"M ","L ") & [PX] & "," & [PY2], " ", [Idx], ASC)` : ''}
-
--- ─── 8. LABELS ──────────────────────────────────────────
-VAR LabelsHTML =
-    CONCATENATEX(Points,
-        "<text x='" & [PX] & "' y='" & (PadT + InnerH + 26) & "' text-anchor='middle' font-size='11' fill='" & TextSoft & "'>"
-            & LEFT('${p.table}'${p.xf}, 5) & "</text>"
-        ${p.points ? `& "<text x='" & [PX] & "' y='" & ([PY] - 13) & "' text-anchor='middle' font-size='11' font-weight='700' fill='" & TextMain & "'>"
-            & IF([Val]>=1000000,FORMAT([Val]/1000000,"0.0")&"M",FORMAT([Val]/1000,"0")&"K") & " ${p.cur}" & "</text>"
-        & "<circle cx='" & [PX] & "' cy='" & [PY] & "' r='5' fill='#FFFFFF' stroke='" & MainColor & "' stroke-width='2.5'/>"` : ''},
-        "", [Idx], ASC
-    )
-
-${this._fmtBlock(p)}
-
--- ─── 9. RETURN ──────────────────────────────────────────
-RETURN
-"
-<style>
-    text { font-family: 'Segoe UI', sans-serif; }
-    @keyframes drawLine{to{stroke-dashoffset:0}}
-    .ml{stroke-dasharray:6000;stroke-dashoffset:6000;animation:drawLine ${p.dur}ms cubic-bezier(.4,0,.2,1) forwards;}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<defs>
-    <linearGradient id='g1' x1='0' y1='0' x2='1' y2='0'>
-        <stop offset='0%' stop-color='" & MainColor & "'/>
-        <stop offset='100%' stop-color='" & AccentColor & "'/>
-    </linearGradient>
-    <linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'>
-        <stop offset='0%' stop-color='" & MainColor & "' stop-opacity='.28'/>
-        <stop offset='100%' stop-color='" & MainColor & "' stop-opacity='0'/>
-    </linearGradient>
-</defs>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>LINE CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-<line x1='" & PadL & "' y1='" & (PadT + InnerH) & "' x2='" & (PadL + InnerW) & "' y2='" & (PadT + InnerH) & "' stroke='" & TextSoft & "' stroke-opacity='.18' stroke-width='1.5'/>
-${hasY2 ? `<path class='ml' d='" & PathD2 & "' fill='none' stroke='" & AccentColor & "' stroke-width='2.5' stroke-dasharray='7 5' stroke-linecap='round' opacity='.5' style='animation-delay:.2s'/>` : ''}
-<path class='ml' d='" & PathD & "' fill='none' stroke='url(#g1)' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/>
-" & LabelsHTML & "
-</svg>
-"`;
-  },
-
-  // ── AREA CHART DAX ──────────────────────────────────────────
-  area() {
-    const p = this._header('AREA CHART');
-    const hasY2 = !!p.y2m;
-    const total = S.data.reduce((s, r) => s + (+r.val), 0);
-    return `-- =====================================================
--- AREA CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. SORT & GROWTH ───────────────────────────────────
-VAR SortedData  = ADDCOLUMNS(TopData, "Idx", RANKX(TopData, ${p.ym}, , ASC, DENSE))
-VAR FirstVal    = MAXX(TOPN(1, SortedData, [Idx], ASC), [Val])
-VAR LastVal     = MAXX(TOPN(1, SortedData, [Idx], DESC), [Val])
-VAR GrowthPct   = DIVIDE(LastVal - FirstVal, FirstVal, 0)
-
--- ─── 6. GEOMETRY ────────────────────────────────────────
-VAR PadL   = 72
-VAR PadT   = 148
-VAR PadB   = 70
-VAR InnerW = ${p.W} - PadL - 60
-VAR InnerH = ${p.H} - PadT - PadB
-VAR N      = RowCount
-
--- ─── 7. COORDINATES ─────────────────────────────────────
-VAR Points =
-    ADDCOLUMNS(SortedData,
-        "PX", PadL + DIVIDE([Idx]-1, IF(N<=1,1,N-1), 0) * InnerW,
-        "PY", (PadT + InnerH) - DIVIDE([Val], MaxVal, 0) * InnerH${hasY2 ? `,
-        "PY2", (PadT + InnerH) - DIVIDE([Val2], MaxVal, 0) * InnerH` : ''}
-    )
-
-VAR PathD  = CONCATENATEX(Points, IF([Idx]=1,"M ","L ") & [PX] & "," & [PY], " ", [Idx], ASC)
-VAR FirstX = MAXX(TOPN(1,Points,[Idx],ASC),  [PX])
-VAR LastX  = MAXX(TOPN(1,Points,[Idx],DESC), [PX])
-VAR AreaD  = "M " & FirstX & " " & (PadT + InnerH) & " " & PathD & " L " & LastX & " " & (PadT + InnerH) & " Z"
-${hasY2 ? `VAR PathD2 = CONCATENATEX(FILTER(Points, NOT ISBLANK([Val2])), IF([Idx]=1,"M ","L ")&[PX]&","&[PY2], " ", [Idx], ASC)` : ''}
-
--- ─── 8. LABELS ──────────────────────────────────────────
-VAR LabelsHTML =
-    CONCATENATEX(Points,
-        "<text x='" & [PX] & "' y='" & (PadT+InnerH+26) & "' text-anchor='middle' font-size='11' fill='" & TextSoft & "'>" & LEFT('${p.table}'${p.xf},6) & "</text>"
-        ${p.points ? `& "<circle cx='" & [PX] & "' cy='" & [PY] & "' r='5' fill='#FFFFFF' stroke='" & MainColor & "' stroke-width='2.5'/>"
-        & "<text x='" & [PX] & "' y='" & ([PY]-13) & "' text-anchor='middle' font-size='12' font-weight='700' fill='" & TextMain & "'>"
-            & IF([Val]>=1000000,FORMAT([Val]/1000000,"0.0")&"M",FORMAT([Val]/1000,"0")&"K")&" ${p.cur}" & "</text>"` : ''},
-        "", [Idx], ASC
-    )
-
--- ─── 9. GROWTH STAT FORMAT ──────────────────────────────
-VAR GrowthFmt =
-    IF(GrowthPct >= 0, "+" & FORMAT(GrowthPct, "0.0%"), FORMAT(GrowthPct, "0.0%"))
-VAR GrowthColor = IF(GrowthPct >= 0, "#10B981", "#EF4444")
-
-${this._fmtBlock(p)}
-
--- ─── 10. RETURN ─────────────────────────────────────────
-RETURN
-"
-<style>
-    text { font-family: 'Segoe UI', sans-serif; }
-    @keyframes drawLine{to{stroke-dashoffset:0}}
-    .ml{stroke-dasharray:6000;stroke-dashoffset:6000;animation:drawLine ${p.dur}ms cubic-bezier(.4,0,.2,1) forwards;}
-    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    .anim{opacity:0;animation:fadeUp .6s ease forwards;}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<defs>
-    <linearGradient id='g1' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='" & MainColor & "'/><stop offset='100%' stop-color='" & AccentColor & "'/></linearGradient>
-    <linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='" & MainColor & "' stop-opacity='.28'/><stop offset='100%' stop-color='" & MainColor & "' stop-opacity='0'/></linearGradient>
-</defs>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>AREA CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-<rect x='" & (W-340) & "' y='40' width='130' height='74' rx='12' fill='" & TextSoft & "' fill-opacity='.07' stroke='" & TextSoft & "' stroke-opacity='.12' stroke-width='1'/>
-<text x='" & (W-327) & "' y='70' font-size='10' fill='" & TextSoft & "' font-weight='700'>TOTAL</text>
-<text x='" & (W-327) & "' y='103' font-size='25' font-weight='900' fill='" & MainColor & "'>" & TotalFmt & "</text>
-<rect x='" & (W-197) & "' y='40' width='130' height='74' rx='12' fill='" & TextSoft & "' fill-opacity='.07' stroke='" & TextSoft & "' stroke-opacity='.12' stroke-width='1'/>
-<text x='" & (W-184) & "' y='70' font-size='10' fill='" & TextSoft & "' font-weight='700'>GROWTH</text>
-<text x='" & (W-184) & "' y='103' font-size='25' font-weight='900' fill='" & GrowthColor & "'>" & GrowthFmt & "</text>
-<line x1='" & PadL & "' y1='" & (PadT+InnerH) & "' x2='" & (PadL+InnerW) & "' y2='" & (PadT+InnerH) & "' stroke='" & TextSoft & "' stroke-opacity='.18' stroke-width='1.5'/>
-<path d='" & AreaD & "' fill='url(#g2)'/>
-${hasY2 ? `<path class='ml' d='" & PathD2 & "' fill='none' stroke='" & AccentColor & "' stroke-width='2.5' stroke-dasharray='7 5' opacity='.5' style='animation-delay:.2s'/>` : ''}
-<path class='ml' d='" & PathD & "' fill='none' stroke='url(#g1)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>
-" & LabelsHTML & "
-</svg>
-"`;
-  },
-
-  // ── PIE CHART DAX ──────────────────────────────────────────
-  pie() {
-    const p = this._header('PIE CHART');
-    const W = p.W, H = p.H;
-    return `-- =====================================================
--- PIE CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. PIE GEOMETRY ────────────────────────────────────
-VAR CX = ${Math.round(W*.36)}
-VAR CY = ${Math.round(H*.55)}
-VAR R  = ${Math.round(Math.min(W,H)*.27)}
-
--- ─── 6. ANGLE ACCUMULATION ──────────────────────────────
-VAR DataWithAngles =
-    ADDCOLUMNS(
-        ADDCOLUMNS(TopData, "Rank", RANKX(TopData,[Val],,DESC,DENSE)),
-        "StartPct", VAR CR=[Rank] RETURN SUMX(FILTER(ADDCOLUMNS(TopData,"R",RANKX(TopData,[Val],,DESC,DENSE)),[R]<CR), DIVIDE([Val],TotalVal,0)),
-        "EndPct",   VAR CR=[Rank] RETURN SUMX(FILTER(ADDCOLUMNS(TopData,"R",RANKX(TopData,[Val],,DESC,DENSE)),[R]<=CR), DIVIDE([Val],TotalVal,0)),
-        "SliceColor", ${this._colorSwitch()}
-    )
-
--- ─── 7. SLICE PATH COMPUTATION ──────────────────────────
-VAR SlicesTable =
-    ADDCOLUMNS(DataWithAngles,
-        "LargeArc", IF([EndPct] - [StartPct] > 0.5, 1, 0),
-        "SX", CX + R * SIN([StartPct] * 2 * PI()),
-        "SY", CY - R * COS([StartPct] * 2 * PI()),
-        "EX", CX + R * SIN(([EndPct] - IF(RowCount>1,0.007,0)) * 2 * PI()),
-        "EY", CY - R * COS(([EndPct] - IF(RowCount>1,0.007,0)) * 2 * PI())
-    )
-
--- ─── 8. SLICES HTML ─────────────────────────────────────
-VAR SlicesHTML =
-    CONCATENATEX(
-        SlicesTable,
-        IF(RowCount = 1,
-            "<circle cx='" & CX & "' cy='" & CY & "' r='" & R & "' fill='none' stroke='" & [SliceColor] & "' stroke-width='40' stroke-linecap='round'/>",
-            "<path d='M " & [SX] & " " & [SY] & " A " & R & " " & R & " 0 " & [LargeArc] & " 1 " & [EX] & " " & [EY] & "' fill='none' stroke='" & [SliceColor] & "' stroke-width='40' stroke-linecap='round' style='opacity:0;animation:fadeIn ${p.dur}ms ease " & ([Rank]-1)*0.1 & "s forwards'>"
-${p.tips ? `            & "<title>" & '${p.table}'${p.xf} & ": " & FORMAT(DIVIDE([Val],TotalVal,0),"0.0%") & "</title>"` : ''}
-            & "</path>"
-        ),
-        "", [Rank], ASC
-    )
-
--- ─── 9. LEGEND HTML ─────────────────────────────────────
-VAR LegendsHTML =
-    CONCATENATEX(
-        TOPN(8, SlicesTable, [Rank], ASC),
-        VAR LY = ${Math.round(H*.18)} + ([Rank]-1) * 32
-        RETURN
-        "<circle cx='${Math.round(W*.73+6)}' cy='" & LY & "' r='6' fill='" & [SliceColor] & "'/>"
-        & "<text x='${Math.round(W*.73+20)}' y='" & (LY+5) & "' font-size='12' fill='" & TextSoft & "'>"
-            & LEFT('${p.table}'${p.xf}, 14) & "</text>"
-        & "<text x='${W-24}' y='" & (LY+5) & "' text-anchor='end' font-size='12' font-weight='700' fill='" & TextMain & "'>"
-            & FORMAT(DIVIDE([Val],TotalVal,0),"0.0%") & "</text>",
-        "", [Rank], ASC
-    )
-
-${this._fmtBlock(p)}
-
--- ─── 10. RETURN ─────────────────────────────────────────
-RETURN
-"
-<style>
-    text { font-family: 'Segoe UI', sans-serif; }
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>PIE CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-<circle cx='" & CX & "' cy='" & CY & "' r='" & (R+22) & "' fill='" & TextSoft & "' opacity='.05'/>
-" & SlicesHTML & "
-<text x='" & CX & "' y='" & (CY-10) & "' font-size='10' fill='" & TextSoft & "' text-anchor='middle' font-weight='700'>TOTAL</text>
-<text x='" & CX & "' y='" & (CY+22) & "' font-size='28' font-weight='900' fill='" & MainColor & "' text-anchor='middle'>" & TotalFmt & "</text>
-<line x1='${Math.round(W*.70)}' y1='130' x2='${W-20}' y2='130' stroke='" & TextSoft & "' stroke-opacity='.15' stroke-width='1'/>
-" & LegendsHTML & "
-</svg>
-"`;
-  },
-
-  // ── DONUT CHART DAX ─────────────────────────────────────────
-  donut() {
-    const p = this._header('DONUT CHART');
-    const W = p.W, H = p.H;
-    const R = Math.round(Math.min(W,H)*.24);
-    return `-- =====================================================
--- DONUT CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. DONUT GEOMETRY ──────────────────────────────────
-VAR CX  = ${Math.round(W*.38)}
-VAR CY  = ${Math.round(H*.55)}
-VAR R   = ${R}
-VAR SW  = 34
-
--- ─── 6. ANGLES ──────────────────────────────────────────
-VAR DataWithAngles =
-    ADDCOLUMNS(
-        ADDCOLUMNS(TopData,"Rank",RANKX(TopData,[Val],,DESC,DENSE)),
-        "StartPct", VAR CR=[Rank] RETURN SUMX(FILTER(ADDCOLUMNS(TopData,"R",RANKX(TopData,[Val],,DESC,DENSE)),[R]<CR),DIVIDE([Val],TotalVal,0)),
-        "EndPct",   VAR CR=[Rank] RETURN SUMX(FILTER(ADDCOLUMNS(TopData,"R",RANKX(TopData,[Val],,DESC,DENSE)),[R]<=CR),DIVIDE([Val],TotalVal,0)),
-        "SliceColor", ${this._colorSwitch()}
-    )
-
-VAR SlicesTable =
-    ADDCOLUMNS(DataWithAngles,
-        "LargeArc", IF([EndPct]-[StartPct]>0.5,1,0),
-        "SX", CX+R*SIN([StartPct]*2*PI()),
-        "SY", CY-R*COS([StartPct]*2*PI()),
-        "EX", CX+R*SIN(([EndPct]-IF(RowCount>1,0.006,0))*2*PI()),
-        "EY", CY-R*COS(([EndPct]-IF(RowCount>1,0.006,0))*2*PI())
-    )
-
-VAR SlicesHTML =
-    CONCATENATEX(
-        SlicesTable,
-        IF(RowCount=1,
-            "<circle cx='"&CX&"' cy='"&CY&"' r='"&R&"' fill='none' stroke='"&[SliceColor]&"' stroke-width='"&SW&"' stroke-linecap='round'/>",
-            "<path d='M "&[SX]&" "&[SY]&" A "&R&" "&R&" 0 "&[LargeArc]&" 1 "&[EX]&" "&[EY]&"' fill='none' stroke='"&[SliceColor]&"' stroke-width='"&SW&"' stroke-linecap='round' style='opacity:0;animation:fadeIn ${p.dur}ms ease "&([Rank]-1)*0.1&"s forwards'/>"
-        ),
-        "", [Rank], ASC
-    )
-
-VAR LegendsHTML =
-    CONCATENATEX(TOPN(8,SlicesTable,[Rank],ASC),
-        VAR LY = ${Math.round(H*.24)} + ([Rank]-1)*34
-        RETURN "<circle cx='${Math.round(W*.74+6)}' cy='"&LY&"' r='7' fill='"&[SliceColor]&"'/>"
-        &"<text x='${Math.round(W*.74+21)}' y='"&(LY+5)&"' font-size='12' fill='"&TextSoft&"'>"&LEFT('${p.table}'${p.xf},13)&"</text>"
-        &"<text x='${W-24}' y='"&(LY+5)&"' text-anchor='end' font-size='13' font-weight='700' fill='"&[SliceColor]&"'>"&FORMAT(DIVIDE([Val],TotalVal,0),"0.0%")&"</text>",
-        "", [Rank], ASC)
-
-${this._fmtBlock(p)}
-
-RETURN
-"
-<style>text{font-family:'Segoe UI',sans-serif;} @keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "&W&" "&H&"' style='background:"&BG&";'>
-<text x='40' y='68' font-size='10' font-weight='700' fill='"&TextSoft&"' letter-spacing='2.5' opacity='.7'>DONUT CHART — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='"&TextMain&"'>${p.title}</text>
-<circle cx='"&CX&"' cy='"&CY&"' r='"&(R+SW/2+2)&"' fill='none' stroke='"&TextSoft&"' stroke-opacity='.07' stroke-width='"&(SW+4)&"'/>
-"&SlicesHTML&"
-<text x='"&CX&"' y='"&(CY-10)&"' font-size='10' fill='"&TextSoft&"' text-anchor='middle' font-weight='700'>TOTAL</text>
-<text x='"&CX&"' y='"&(CY+24)&"' font-size='30' font-weight='900' fill='"&MainColor&"' text-anchor='middle'>"&TotalFmt&"</text>
-"&LegendsHTML&"
-</svg>"`;
-  },
-
-  // ── KPI CARDS DAX ──────────────────────────────────────────
-  kpi() {
-    const p = this._header('KPI CARDS');
-    return `-- =====================================================
--- KPI CARDS — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
--- Define your KPI values
-VAR v1 = ${p.ym}
-VAR v2 = ${p.y2m || '[Measure 2]'}
--- Add more VAR vN = [MeasureN] as needed
-
-VAR MainColor   = "${p.c1}"
-VAR AccentColor = "${p.c2}"
-VAR BG          = "${p.bg}"
-VAR TextMain    = "${p.tm}"
-VAR TextSoft    = "${p.ts}"
-VAR W = ${p.W}
-VAR H = ${p.H}
-
-${p.isblank ? `VAR s1 = IF(ISBLANK(v1),0,v1)
-VAR s2 = IF(ISBLANK(v2),0,v2)` : `VAR s1 = v1
-VAR s2 = v2`}
-
-VAR CardW = DIVIDE(W - 60, 2, 100) - 14
-VAR CardH = H - 80
-
-RETURN
-"
-<style>text{font-family:'Segoe UI',sans-serif;}@keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "&W&" "&H&"' style='background:"&BG&";'>
-<rect x='30' y='28' width='"&CardW&"' height='"&CardH&"' rx='18' fill='"&TextMain&"' fill-opacity='.04' stroke='"&MainColor&"' stroke-opacity='.2' stroke-width='1.5' style='opacity:0;animation:fadeIn .6s ease 0s forwards'/>
-<rect x='30' y='"&(H-20)&"' width='"&CardW&"' height='4' rx='2' fill='"&MainColor&"' opacity='.75'/>
-<text x='"&(30+CardW/2)&"' y='"&(H*.38+10)&"' text-anchor='middle' font-size='10' font-weight='700' fill='"&TextSoft&"' letter-spacing='1.5'>KPI 1</text>
-<text x='"&(30+CardW/2)&"' y='"&(H*.65)&"' text-anchor='middle' font-size='28' font-weight='900' fill='"&TextMain&"'>"&IF(s1>=1000000,FORMAT(s1/1000000,"0.0")&"M",FORMAT(s1/1000,"0")&"K")&" ${p.cur}&"</text>
-<rect x='"&(30+CardW+14)&"' y='28' width='"&CardW&"' height='"&CardH&"' rx='18' fill='"&TextMain&"' fill-opacity='.04' stroke='"&AccentColor&"' stroke-opacity='.2' stroke-width='1.5' style='opacity:0;animation:fadeIn .6s ease .1s forwards'/>
-<rect x='"&(30+CardW+14)&"' y='"&(H-20)&"' width='"&CardW&"' height='4' rx='2' fill='"&AccentColor&"' opacity='.75'/>
-<text x='"&(30+CardW+14+CardW/2)&"' y='"&(H*.38+10)&"' text-anchor='middle' font-size='10' font-weight='700' fill='"&TextSoft&"' letter-spacing='1.5'>KPI 2</text>
-<text x='"&(30+CardW+14+CardW/2)&"' y='"&(H*.65)&"' text-anchor='middle' font-size='28' font-weight='900' fill='"&TextMain&"'>"&IF(s2>=1000000,FORMAT(s2/1000000,"0.0")&"M",FORMAT(s2/1000,"0")&"K")&" ${p.cur}&"</text>
-</svg>"`;
-  },
-
-  // ── GAUGE DAX ──────────────────────────────────────────────
-  gauge() {
-    const p = this._header('GAUGE');
-    const W = p.W, H = p.H;
-    const CX = W/2, CY = H*.62, R = Math.round(Math.min(W,H)*.33);
-    return `-- =====================================================
--- GAUGE CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-VAR vValue  = ${p.ym}
-VAR vTarget = ${p.y2m || '[Your Target Measure]'}
-VAR MainColor   = "${p.c1}"
-VAR AccentColor = "${p.c2}"
-VAR BG      = "${p.bg}"
-VAR TextMain = "${p.tm}"
-VAR TextSoft = "${p.ts}"
-VAR W = ${W}
-VAR H = ${H}
-
-${p.isblank ? `VAR SafeValue  = IF(ISBLANK(vValue),  0, vValue)
-VAR SafeTarget = IF(ISBLANK(vTarget), 100, vTarget)` : `VAR SafeValue  = vValue
-VAR SafeTarget = vTarget`}
-
-VAR Pct      = MIN(DIVIDE(SafeValue, SafeTarget, 0), 1)
-VAR CX       = ${CX}
-VAR CY       = ${CY}
-VAR Radius   = ${R}
-VAR Circ     = 2 * PI() * Radius
-VAR DashLen  = Circ * Pct * 0.75
-VAR GapLen   = Circ * 0.75 - DashLen
-
-VAR a0  = PI() * 0.75
-VAR aE  = a0 + PI() * 1.5 * Pct
-VAR SX  = CX + Radius * COS(a0)
-VAR SY  = CY + Radius * SIN(a0)
-VAR PX  = CX + Radius * COS(aE)
-VAR PY  = CY + Radius * SIN(aE)
-VAR BX  = CX + Radius * COS(a0 + PI() * 1.5)
-VAR BY  = CY + Radius * SIN(a0 + PI() * 1.5)
-VAR ArcFlag = IF(Pct > 0.666, 1, 0)
-
-VAR FmtPct = FORMAT(Pct, "0%")
-VAR FmtVal = FORMAT(SafeValue, "#,##0") & " ${p.cur}"
-
-RETURN
-"
-<style>
-    text{font-family:'Segoe UI',sans-serif;}
-    @keyframes fillG{to{stroke-dashoffset:0}}
-    .gp{stroke-dasharray:"&DashLen&" "&GapLen&";stroke-dashoffset:"&DashLen&";animation:fillG ${p.dur}ms cubic-bezier(.4,0,.2,1) forwards;}
-</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "&W&" "&H&"' style='background:"&BG&";'>
-<defs>
-    <linearGradient id='g1' x1='0' y1='0' x2='1' y2='0'>
-        <stop offset='0%' stop-color='"&MainColor&"'/>
-        <stop offset='100%' stop-color='"&AccentColor&"'/>
-    </linearGradient>
-    <filter id='gf'><feGaussianBlur stdDeviation='5' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>
-</defs>
-<text x='"&(W/2)&"' y='68' font-size='10' font-weight='700' fill='"&TextSoft&"' text-anchor='middle' letter-spacing='2.5' opacity='.7'>GAUGE — POWER BI</text>
-<text x='"&(W/2)&"' y='114' font-size='34' font-weight='900' fill='"&TextMain&"' text-anchor='middle'>${p.title}</text>
-<path d='M "&SX&" "&SY&" A "&Radius&" "&Radius&" 0 1 1 "&BX&" "&BY&"' fill='none' stroke='"&TextSoft&"' stroke-opacity='.12' stroke-width='26' stroke-linecap='round'/>
-<path class='gp' d='M "&SX&" "&SY&" A "&Radius&" "&Radius&" 0 "&ArcFlag&" 1 "&PX&" "&PY&"' fill='none' stroke='url(#g1)' stroke-width='26' stroke-linecap='round' filter='url(#gf)'/>
-<circle cx='"&CX&"' cy='"&CY&"' r='10' fill='"&MainColor&"'/>
-<text x='"&CX&"' y='"&(CY-18)&"' font-size='48' font-weight='900' fill='"&TextMain&"' text-anchor='middle'>"&FmtPct&"</text>
-<text x='"&CX&"' y='"&(CY+18)&"' font-size='13' fill='"&TextSoft&"' text-anchor='middle'>"&FmtVal&"</text>
-</svg>"`;
-  },
-
-  // ── RADAR DAX ──────────────────────────────────────────────
-  radar() {
-    const p = this._header('RADAR CHART');
-    return `-- =====================================================
--- RADAR CHART — ${p.title}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
-VAR MainColor   = "${p.c1}"
-VAR AccentColor = "${p.c2}"
-VAR BG          = "${p.bg}"
-VAR TextMain    = "${p.tm}"
-VAR TextSoft    = "${p.ts}"
-VAR W = ${p.W}
-VAR H = ${p.H}
-
-VAR CX = W / 2
-VAR CY = H * 0.56
-VAR R  = MIN(W, H) * 0.3
-VAR N  = RowCount
-
--- Angle per slice: 2*PI/N
--- Each point: angle = 2*PI*Idx/N - PI/2
-VAR RankedData = ADDCOLUMNS(TopData, "Idx", RANKX(TopData,${p.ym},,ASC,DENSE)-1)
-
-VAR PointsTable =
-    ADDCOLUMNS(RankedData,
-        "Angle", DIVIDE([Idx], N, 0) * 2 * PI() - PI()/2,
-        "Pct",   DIVIDE([Val], MaxVal, 0)
-    )
-
-VAR DataPath =
-    CONCATENATEX(PointsTable,
-        VAR PX = CX + R * [Pct] * COS([Angle])
-        VAR PY = CY + R * [Pct] * SIN([Angle])
-        RETURN IF([Idx]=0,"M ","L ") & FORMAT(PX,"0.##") & "," & FORMAT(PY,"0.##"),
-        " ", [Idx], ASC
-    )
-
-VAR LabelsHTML =
-    CONCATENATEX(PointsTable,
-        VAR LX = CX + (R+28) * COS([Angle])
-        VAR LY = CY + (R+28) * SIN([Angle])
-        RETURN "<text x='" & FORMAT(LX,"0.##") & "' y='" & FORMAT(LY+4,"0.##") & "' text-anchor='middle' dominant-baseline='middle' font-size='11' fill='" & TextSoft & "'>" & LEFT('${p.table}'${p.xf},7) & "</text>",
-        "", [Idx], ASC
-    )
-
-RETURN
-"
-<style>text{font-family:'Segoe UI',sans-serif;}@keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "&W&" "&H&"' style='background:"&BG&";'>
-<defs>
-    <linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'>
-        <stop offset='0%' stop-color='"&MainColor&"' stop-opacity='.5'/>
-        <stop offset='100%' stop-color='"&AccentColor&"' stop-opacity='.2'/>
-    </linearGradient>
-</defs>
-<text x='"&(W/2)&"' y='68' font-size='10' font-weight='700' fill='"&TextSoft&"' text-anchor='middle' letter-spacing='2.5' opacity='.7'>RADAR CHART — POWER BI</text>
-<text x='"&(W/2)&"' y='114' font-size='34' font-weight='900' fill='"&TextMain&"' text-anchor='middle'>${p.title}</text>
-<polygon points='"&DataPath&"' fill='url(#g1)' stroke='"&MainColor&"' stroke-width='2.5' stroke-linejoin='round' style='opacity:0;animation:fadeIn ${p.dur}ms ease forwards'/>
-<polygon points='"&DataPath&"' fill='none' stroke='"&MainColor&"' stroke-width='2.5' stroke-linejoin='round'/>
-"&LabelsHTML&"
-</svg>"`;
-  },
-
-  // ── SCATTER / FUNNEL / WATERFALL — delegation ──────────────
-  scatter()   { return this._genericDAX('SCATTER PLOT',   'Scatter data points with optional bubble sizes.'); },
-  funnel()    { return this._genericDAX('FUNNEL CHART',   'Funnel showing conversion stages.'); },
-  waterfall() { return this._genericDAX('WATERFALL CHART','Cumulative running total chart.'); },
-
-  _genericDAX(chartLabel, desc) {
-    const p = this._header(chartLabel);
-    return `-- =====================================================
--- ${chartLabel} — ${p.title}
--- ${desc}
--- Generated by DAX SVG Studio v3
--- =====================================================
-${p.measure} =
-
-${this._commonVars(p)}
-
--- ─── 5. RANKED DATA ─────────────────────────────────────
-VAR RankedData =
-    ADDCOLUMNS(TopData,
-        "Rank",  RANKX(TopData, [Val], , DESC, DENSE),
-        "Pct",   DIVIDE([Val], TotalVal, 0),
-        "Color", ${this._colorSwitch()}
-    )
-
-${this._fmtBlock(p)}
-${this._palette()}
-
--- ─── 6. SVG ELEMENTS ────────────────────────────────────
-VAR ChartHTML =
-    CONCATENATEX(
-        RankedData,
-        VAR Rank  = [Rank]
-        VAR Color = [Color]
-        VAR Delay = (Rank - 1) * 0.1
-        VAR FmtV  = IF([Val]>=1000000,FORMAT([Val]/1000000,"0.0")&"M",FORMAT([Val]/1000,"0")&"K") & " ${p.cur}"
-        RETURN
-        "<rect x='0' y='" & (Rank * 50) & "' width='" & (DIVIDE([Val],MaxVal,0)*400) & "' height='30' rx='5' fill='" & Color & "'/>"
-        & "<text x='10' y='" & (Rank*50+20) & "' font-size='12' fill='#fff' font-weight='600'>" & '${p.table}'${p.xf} & " " & FmtV & "</text>",
-        "", [Rank], ASC
-    )
-
--- ─── 7. RETURN ──────────────────────────────────────────
-RETURN
-"
-<style>text{font-family:'Segoe UI',sans-serif;}@keyframes fadeIn{from{opacity:0}to{opacity:1}}</style>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";'>
-<text x='40' y='68' font-size='10' font-weight='700' fill='" & TextSoft & "' letter-spacing='2.5' opacity='.7'>${chartLabel} — POWER BI</text>
-<text x='40' y='114' font-size='34' font-weight='900' fill='" & TextMain & "'>${p.title}</text>
-" & ChartHTML & "
-</svg>
-"`;
-  },
-
-  generate() {
-    const fn = {
-      bar:       () => this.bar(),
-      column:    () => this.column(),
-      line:      () => this.line(),
-      area:      () => this.area(),
-      pie:       () => this.pie(),
-      donut:     () => this.donut(),
-      kpi:       () => this.kpi(),
-      gauge:     () => this.gauge(),
-      radar:     () => this.radar(),
-      scatter:   () => this.scatter(),
-      funnel:    () => this.funnel(),
-      waterfall: () => this.waterfall(),
-    };
-    return (fn[S.chartType] || fn.bar)();
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: SYNTAX HIGHLIGHTER
-════════════════════════════════════════════════════════════════ */
-const Highlighter = {
-  hlDAX(code) {
-    return code
-      .replace(/(&amp;|&lt;|&gt;)/g, m => `<span style="color:#546e7a">${m}</span>`)
-      .replace(/--[^\n]*/g, m => `<span class="cmt">${m}</span>`)
-      .replace(/\b(VAR|RETURN|FILTER|ADDCOLUMNS|CONCATENATEX|SUMMARIZE|TOPN|MAXX|MINX|SUMX|COUNTROWS|RANKX|VALUES|CALCULATE|DIVIDE|FORMAT|IF|NOT|ISBLANK|LEFT|LEN|MOD|SWITCH|ASC|DESC|DENSE|AND|OR|MIN|MAX|PI|COS|SIN|ABS)\b/g,
-        m => `<span class="kw">${m}</span>`)
-      .replace(/"([^"]*)"/g, m => `<span class="str">${m}</span>`)
-      .replace(/#[0-9A-Fa-f]{6,8}/g, m => `<span class="hex" style="color:${m.substring(0,7)}">${m}</span>`)
-      .replace(/\b(\d+\.?\d*)\b/g, m => `<span class="num">${m}</span>`);
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: LIVE PREVIEW ENGINE
-════════════════════════════════════════════════════════════════ */
-const Preview = {
-  timer: null,
-
-  update() {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      // SVG Preview
-      const svg = SVGEngine.generate();
-      S.svgHTML = svg;
-      const out = Utils.getEl('svgOutput');
-      if (out) {
-        out.innerHTML = svg;
-        const el = out.querySelector('svg');
-        if (el) { el.classList.remove('chart-anim'); void el.offsetWidth; el.classList.add('chart-anim'); }
-      }
-
-      // DAX Code
-      const dax = DAXGen.generate();
-      S.dax = dax;
-      const daxOut = Utils.getEl('daxOut');
-      if (daxOut) daxOut.innerHTML = Highlighter.hlDAX(Security.escapeHTML(dax));
-
-      // SVG Source
-      const svgOut = Utils.getEl('svgSrcOut');
-      if (svgOut) svgOut.textContent = svg;
-
-      S.save();
-    }, 100);
-  },
-
-  switchTab(id, el) {
-    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
-    if (el) el.classList.add('active');
-    ['svgPanel','daxPanel','svgSrcPanel'].forEach(pid => {
-      const panel = Utils.getEl(pid);
-      if (panel) panel.style.display = 'none';
-      if (panel) panel.classList.remove('visible');
-    });
-    const show = id === 'svg' ? 'svgPanel' : id === 'dax' ? 'daxPanel' : 'svgSrcPanel';
-    const sp = Utils.getEl(show);
-    if (sp) { sp.style.display = ''; sp.classList.add('visible'); }
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: UI BUILDER
-════════════════════════════════════════════════════════════════ */
-const UI = {
-  buildChartGrid() {
-    Utils.getEl('chartTypeGrid').innerHTML = CHARTS.map(c =>
-      `<div class="opt-card ${c.id===S.chartType?'selected':''}" onclick="selectChart('${c.id}',this)">
-        <div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
-        <span class="opt-icon">${c.icon}</span>
-        <div class="opt-label">${c.label}</div>
-        <div class="opt-sub">${c.sub}</div>
-      </div>`).join('');
-  },
-
-  buildThemeGrid() {
-    Utils.getEl('themeGrid').innerHTML = THEMES.map(t =>
-      `<div class="theme-opt ${t.id===S.theme?'selected':''}" onclick="selectTheme('${t.id}',this)">
-        <div class="theme-strip" style="background:${t.strip}"></div>
-        <div class="theme-name">${t.label}</div>
-      </div>`).join('');
-  },
-
-  buildColorGrids() {
-    Utils.getEl('colorGrid1').innerHTML = COLORS_PRIMARY.map(c =>
-      `<div class="color-swatch ${c===S.color1?'active':''}" style="background:${c}" onclick="selectC1('${c}',this)" title="${c}"></div>`
-    ).join('') + `<div class="custom-swatch ${!COLORS_PRIMARY.includes(S.color1)?'active':''}" title="Custom color">+<input type="color" value="${S.color1}" oninput="selectC1(this.value,this.parentElement)"></div>`;
-
-    Utils.getEl('colorGrid2').innerHTML = COLORS_ACCENT.map(c =>
-      `<div class="color-swatch ${c===S.color2?'active':''}" style="background:${c}" onclick="selectC2('${c}',this)" title="${c}"></div>`
-    ).join('') + `<div class="custom-swatch ${!COLORS_ACCENT.includes(S.color2)?'active':''}" title="Custom color">+<input type="color" value="${S.color2}" oninput="selectC2(this.value,this.parentElement)"></div>`;
-
-    this.updateChips();
-  },
-
-  updateChips() {
-    const ch1 = Utils.getEl('chip1');
-    const ch2 = Utils.getEl('chip2');
-    if (ch1) { ch1.style.background = S.color1; Utils.getEl('chip1-hex').textContent = S.color1; }
-    if (ch2) { ch2.style.background = S.color2; Utils.getEl('chip2-hex').textContent = S.color2; }
-  },
-
-  buildAnimGrid() {
-    Utils.getEl('animGrid').innerHTML = ANIMS.map(a =>
-      `<div class="opt-card ${a.id===S.anim?'selected':''}" onclick="selectAnim('${a.id}',this)">
-        <div class="sel-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
-        <span class="opt-icon">${a.icon}</span>
-        <div class="opt-label">${a.label}</div>
-      </div>`).join('');
-  },
-
-  buildStepDots() {
-    const dots = Utils.getEl('stepDots');
-    if (!dots) return;
-    dots.innerHTML = Array.from({length:S.TOTAL_STEPS},(_,i) =>
-      `<div class="step-dot ${i===S.step?'active':i<S.step?'done':''}"></div>`
-    ).join('');
-  },
-
-  renderTable() {
-    Utils.getEl('dataBody').innerHTML = S.data.map((r, i) =>
-      `<tr>
-        <td style="color:var(--ink-disabled);font-size:10px;padding-left:10px">${i+1}</td>
-        <td><input value="${Security.escapeHTML(String(r.label))}" onchange="updateRow(${r.id},'label',this.value)"></td>
-        <td><input value="${+r.val}" type="number" onchange="updateRow(${r.id},'val',+this.value)"></td>
-        <td><input value="${+r.val2}" type="number" onchange="updateRow(${r.id},'val2',+this.value)"></td>
-        <td><button class="del-btn" onclick="delRow(${r.id})">✕</button></td>
-      </tr>`).join('');
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: STEP NAVIGATION
-════════════════════════════════════════════════════════════════ */
-const Nav = {
-  go(n) {
-    // Hide current step
-    const old = Utils.getEl('step-' + S.step);
-    if (old) {
-      old.classList.remove('active');
-      old.classList.add('exit-left');
-      setTimeout(() => { if(old) old.classList.remove('exit-left'); }, 420);
-    }
-
-    S.step = n;
-
-    // Show new step
-    const el = Utils.getEl('step-' + n);
-    if (el) {
-      el.classList.remove('exit-left');
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          el.classList.add('active');
-        });
-      });
-    }
-
-    const pct = Math.round(((n + 1) / S.TOTAL_STEPS) * 100);
-    Utils.getEl('progressFill').style.width = pct + '%';
-    Utils.getEl('stepCounter').textContent = `${n+1} / ${S.TOTAL_STEPS}`;
-
-    const backBtn = Utils.getEl('backBtn');
-    if (backBtn) backBtn.style.visibility = n === 0 ? 'hidden' : 'visible';
-
-    const nextBtn = Utils.getEl('nextBtn');
-    if (nextBtn) {
-      if (n === S.TOTAL_STEPS - 1) {
-        nextBtn.classList.add('finish');
-        nextBtn.innerHTML = '✨ Generate DAX <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/></svg>';
-      } else {
-        nextBtn.classList.remove('finish');
-        nextBtn.innerHTML = 'Continue <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/></svg>';
-      }
-    }
-
-    UI.buildStepDots();
-  },
-
-  next() {
-    if (S.step < S.TOTAL_STEPS - 1) this.go(S.step + 1);
-    else this.finish();
-  },
-
-  back() { if (S.step > 0) this.go(S.step - 1); },
-
-  finish() {
-    Preview.update();
-    Utils.getEl('stepsViewport').style.display = 'none';
-    Utils.getEl('formFooter').style.display = 'none';
-    Utils.getEl('stepCounter').textContent = 'Complete ✓';
-    Utils.getEl('finishScreen').classList.add('show');
-    setTimeout(() => Preview.switchTab('dax', document.querySelectorAll('.ptab')[1]), 300);
-  }
-};
-
-/* ════════════════════════════════════════════════════════════════
-   MODULE: SELECTION HANDLERS (Global scope for inline handlers)
-════════════════════════════════════════════════════════════════ */
-function selectChart(id, el) {
-  S.chartType = id;
-  document.querySelectorAll('#chartTypeGrid .opt-card').forEach(c => c.classList.remove('selected'));
-  if (el) el.classList.add('selected');
-  const info = CHARTS.find(c => c.id === id);
-  Utils.getEl('pfChart').textContent = info?.label || id;
-  Preview.update();
-}
-
-function selectTheme(id, el) {
-  S.theme = id;
-  const t = THEMES.find(x => x.id === id);
-  if (t) { S.color1 = t.c1; S.color2 = t.c2; }
-  document.querySelectorAll('.theme-opt').forEach(c => c.classList.remove('selected'));
-  if (el) el.classList.add('selected');
-  Utils.getEl('pfTheme').textContent = t?.label || id;
-  updateOrbs();
-  UI.buildColorGrids();
-  Preview.update();
-}
-
-function selectC1(c, el) {
-  c = Security.sanitizeColor(c);
-  S.color1 = c;
-  document.querySelectorAll('#colorGrid1 .color-swatch').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('#colorGrid1 .custom-swatch').forEach(x => x.classList.remove('active'));
-  if (el) el.classList.add('active');
-  updateOrbs();
-  UI.updateChips();
-  Preview.update();
-}
-
-function selectC2(c, el) {
-  c = Security.sanitizeColor(c);
-  S.color2 = c;
-  document.querySelectorAll('#colorGrid2 .color-swatch').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('#colorGrid2 .custom-swatch').forEach(x => x.classList.remove('active'));
-  if (el) el.classList.add('active');
-  UI.updateChips();
-  Preview.update();
-}
-
-function selectAnim(id, el) {
-  S.anim = id;
-  document.querySelectorAll('#animGrid .opt-card').forEach(c => c.classList.remove('selected'));
-  if (el) el.classList.add('selected');
-  Preview.update();
-}
-
-function selectCurrency(val, el) {
-  S.currency = val;
-  document.querySelectorAll('#step-4 .opt-card[data-val]').forEach(c => c.classList.remove('selected'));
-  if (el) el.classList.add('selected');
-  Preview.update();
-}
-
-function updateOrbs() {
-  Utils.getEl('orb1').style.background = S.color1;
-  Utils.getEl('orb2').style.background = S.color2;
-}
-
-/* ════════════════════════════════════════════════════════════════
-   DATA TABLE HANDLERS
-════════════════════════════════════════════════════════════════ */
-function loadSampleData() {
-  S.data = [
-    { id:1, label:'January',  val:285000, val2:260000 },
-    { id:2, label:'February', val:320000, val2:298000 },
-    { id:3, label:'March',    val:418000, val2:380000 },
-    { id:4, label:'April',    val:375000, val2:390000 },
-    { id:5, label:'May',      val:445000, val2:410000 },
-    { id:6, label:'June',     val:512000, val2:475000 },
-  ];
-  UI.renderTable();
-}
-
-function addRow() {
-  S.data.push({ id: Date.now(), label: 'Item', val: 100000, val2: 90000 });
-  UI.renderTable(); Preview.update();
-}
-
-function updateRow(id, k, v) {
-  const r = S.data.find(x => x.id === id);
-  if (r) { r[k] = k === 'label' ? Security.sanitizeInput(v, 100) : +v; Preview.update(); }
-}
-
-function delRow(id) {
-  S.data = S.data.filter(r => r.id !== id);
-  UI.renderTable(); Preview.update();
-}
-
-/* ════════════════════════════════════════════════════════════════
-   NAVIGATION (global)
-════════════════════════════════════════════════════════════════ */
-function goNext()  { Nav.next(); }
-function goBack()  { Nav.back(); }
-function liveUpdate() { Preview.update(); }
-function switchTab(id, el) { Preview.switchTab(id, el); }
-
-function restart() {
-  // Reset all steps
-  document.querySelectorAll('.step').forEach(s => {
-    s.classList.remove('active', 'exit-left');
-  });
-  Utils.getEl('stepsViewport').style.display = '';
-  Utils.getEl('formFooter').style.display = '';
-  Utils.getEl('finishScreen').classList.remove('show');
-  S.step = 0;
-  const firstStep = Utils.getEl('step-0');
-  if (firstStep) firstStep.classList.add('active');
-  UI.buildStepDots();
-  const pct = Math.round((1 / S.TOTAL_STEPS) * 100);
-  Utils.getEl('progressFill').style.width = pct + '%';
-  Utils.getEl('stepCounter').textContent = '1 / ' + S.TOTAL_STEPS;
-  Utils.getEl('backBtn').style.visibility = 'hidden';
-  const nb = Utils.getEl('nextBtn');
-  if (nb) { nb.classList.remove('finish'); nb.innerHTML = 'Continue <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="8" x2="12" y2="8"/><polyline points="9,5 12,8 9,11"/></svg>'; }
-  Preview.switchTab('svg', document.querySelectorAll('.ptab')[0]);
-}
-
-/* ════════════════════════════════════════════════════════════════
-   COPY / DOWNLOAD
-════════════════════════════════════════════════════════════════ */
-function copyDAX()  {
-  if (!S.dax) return showToast('Generate first!');
-  navigator.clipboard.writeText(S.dax).then(() => showToast('✓ DAX measure copied!'));
-}
-function copySVG()  {
-  if (!S.svgHTML) return;
-  navigator.clipboard.writeText(S.svgHTML).then(() => showToast('✓ SVG source copied!'));
-}
-function downloadDAX() {
-  if (!S.dax) return showToast('Generate first!');
-  const name = Security.sanitizeInput(Utils.val('measureName'), 80) || 'measure';
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([S.dax], { type: 'text/plain' }));
-  a.download = name + '.dax';
-  a.click();
-  showToast('✓ .dax file downloaded!');
-}
-
-function showToast(msg) {
-  const el = Utils.getEl('toast');
-  el.textContent = Security.escapeHTML(msg);
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2800);
-}
-
-/* ════════════════════════════════════════════════════════════════
-   KEYBOARD NAVIGATION
-════════════════════════════════════════════════════════════════ */
-document.addEventListener('keydown', e => {
-  const tag = e.target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-  if (e.key === 'Enter' || e.key === 'ArrowRight') Nav.next();
-  if (e.key === 'Backspace' || e.key === 'ArrowLeft') Nav.back();
-});
-
-/* ════════════════════════════════════════════════════════════════
-   INIT
-════════════════════════════════════════════════════════════════ */
-function init() {
-  UI.buildChartGrid();
-  UI.buildThemeGrid();
-  UI.buildColorGrids();
-  UI.buildAnimGrid();
-  UI.buildStepDots();
-  loadSampleData();
-  updateOrbs();
-
-  // Activate first step
-  const firstStep = Utils.getEl('step-0');
-  if (firstStep) firstStep.classList.add('active');
-
-  // Reset display states for preview panels
-  Utils.getEl('svgPanel').style.display = '';
-  Utils.getEl('daxPanel').style.display = 'none';
-  Utils.getEl('svgSrcPanel').style.display = 'none';
-  Utils.getEl('svgPanel').classList.add('visible');
-
-  Preview.update();
-}
-
-init();
-</script>
+<!-- تحميل الملفات بالترتيب الصحيح -->
+<script src="charts/bar.js"></script>
+<script src="charts/line-area.js"></script>
+<script src="charts/charts.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

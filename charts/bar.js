@@ -1,0 +1,191 @@
+/* ═══════════════════════════════════════════════
+   BAR CHART — هوية الشريط الأفقي
+   أنيميشن افتراضي: comet (شريط يمتلئ مع نقطة متحركة)
+   ═══════════════════════════════════════════════ */
+
+window.ChartBar = {
+  id: 'bar',
+  label: 'Bar',
+  icon: '📊',
+  sub: 'أفقي',
+  // الأنيميشنات المتوافقة مع هذا الشارت
+  anims: ['fillBar','comet','fadeUp','slideRight','elastic','bounceIn','fadeIn','sequential'],
+  animDefault: 'comet',
+
+  /* ── CSS الأنيميشن الخاص بالبار ── */
+  getAnimCSS(animId, dur) {
+    const d = `${dur}ms`;
+    const map = {
+      fillBar:    `@keyframes fb{to{stroke-dashoffset:0}} .a{stroke-dasharray:2000;stroke-dashoffset:2000;animation:fb ${d} cubic-bezier(.17,.67,.35,1.2) forwards;}`,
+      comet:      `@keyframes cometX{0%{stroke-dashoffset:300}100%{stroke-dashoffset:-60}} .comet-line{stroke-dasharray:50 260;animation:cometX 2.2s linear infinite;} @keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}} .a{opacity:0;animation:fu ${d} var(--ease,cubic-bezier(.4,0,.2,1)) forwards;}`,
+      fadeUp:     `@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}} .a{opacity:0;animation:fu ${d} cubic-bezier(.4,0,.2,1) forwards;}`,
+      slideRight: `@keyframes sr{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}} .a{opacity:0;animation:sr ${d} cubic-bezier(.4,0,.2,1) forwards;}`,
+      elastic:    `@keyframes el{0%{transform:scaleX(0)}60%{transform:scaleX(1.07)}80%{transform:scaleX(.97)}100%{transform:scaleX(1)}} .a{animation:el ${d} cubic-bezier(.68,-.55,.265,1.55) forwards;transform-box:fill-box;transform-origin:right;}`,
+      bounceIn:   `@keyframes bi{0%{transform:scale(0);opacity:0}55%{transform:scale(1.1);opacity:1}75%{transform:scale(.93)}100%{transform:scale(1)}} .a{animation:bi ${d} forwards;transform-box:fill-box;transform-origin:right center;}`,
+      fadeIn:     `@keyframes fi{from{opacity:0}to{opacity:1}} .a{opacity:0;animation:fi ${d} ease forwards;}`,
+      sequential: `@keyframes sq{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}} .a{opacity:0;animation:sq ${d} ease forwards;}`,
+    };
+    return map[animId] || map.comet;
+  },
+
+  /* ── SVG مباشر للبريفيو ── */
+  renderSVG(c) {
+    const {W,H,c1,ts,data,dur,anim:an,xSz,xCol,dlSz,dlCol,stagger:sg} = c;
+    if (!data.length) return this._empty(c);
+
+    const animCSS = this.getAnimCSS(an, dur);
+    const PT = Math.round(c.tSz*1.1+52);
+    const PL = 70, barH = Math.max(14, Math.min(26, (H-PT-55)/Math.max(data.length,1)-10));
+    const gap = Math.max(barH+10, (H-PT-55)/data.length);
+    const bMaxW = W - PL - 180;
+    const maxV = Math.max(...data.map(r=>+r.val), 1);
+    const PALETTE = ['#00E5FF','#FF00FF','#39FF14','#FFEA00','#FF3D00','#7D1DFF','#0088FF','#FF6B6B','#4ECDC4','#F59E0B'];
+
+    const bars = data.map((r,i) => {
+      const bw = Math.max((+r.val/maxV)*bMaxW, 6);
+      const cy = PT + i*gap;
+      const col = PALETTE[i%PALETTE.length];
+      const dly = (i*sg).toFixed(2);
+      const tip = c.tips ? `<title>${_s(r.label)}: ${_f(r.val)} ${c.cur}</title>` : '';
+      const cometEl = an==='comet' ? `<line x1="${PL}" y1="${cy+barH/2}" x2="${PL+bw}" y2="${cy+barH/2}" class="comet-line" stroke="#fff" stroke-width="3" style="filter:drop-shadow(0 0 8px ${col});opacity:.85"/>` : '';
+      return `<g style="cursor:pointer">
+<text x="${PL}" y="${cy-5}" font-size="${xSz}" font-weight="700" fill="${xCol}" class="a" style="animation-delay:${dly}s">${_s(r.label)}</text>
+<rect x="${PL}" y="${cy}" width="${bMaxW}" height="${barH}" rx="5" fill="${col}" opacity=".07"/>
+<rect x="${PL}" y="${cy}" width="${bw}" height="${barH}" rx="5" fill="${col}" opacity=".88" style="filter:drop-shadow(0 0 8px ${col}40)" class="a" style="animation-delay:${dly}s">${tip}</rect>
+${cometEl}
+<circle cx="${PL+bw}" cy="${cy+barH/2}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2.5" class="a" style="animation-delay:${(+dly+.22).toFixed(2)}s"/>
+<text x="${PL+bw+12}" y="${cy+barH/2+4}" font-size="${dlSz}" font-weight="800" fill="${col}" class="a" style="animation-delay:${(+dly+.15).toFixed(2)}s">${_f(r.val)}</text>
+</g>`;
+    }).join('');
+
+    const kpiEl = c.showKPI ? _kpi(c, data.reduce((s,r)=>s+(+r.val),0), W-198) : '';
+
+    return `${_head(c, animCSS)}
+${kpiEl}
+<line x1="${PL}" y1="${PT-16}" x2="${PL}" y2="${PT+data.length*gap}" stroke="${ts}" stroke-opacity=".15" stroke-width="1"/>
+${bars}
+</svg>`;
+  },
+
+  /* ── DAX المولّد — يتبع النمط الأصلي بدقة ── */
+  generateDAX(c, opts) {
+    const {measureName,tableName,xField,yMeasure,y2Msr,topN,dur,isbl,topNF,daxCmt} = opts;
+    const {c1,c2,bg,tm,ts,W,H,tSz,tCol,tWt,font,xSz,xCol,dlSz,dlCol,cur,anim:an} = c;
+    const animCSS = this.getAnimCSS(an, dur)
+      .replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    return `${measureName} =
+${daxCmt?`-- ${daxCmt}\n`:''}-- ============================================================
+-- BAR CHART — أداء المبيعات
+-- Generated by DAX SVG Studio | نوع: Bar Chart أفقي
+-- ============================================================
+
+-- ══ COLORS & DESIGN
+VAR MainColor   = "${c1}"
+VAR AccentColor = "${c2}"
+VAR BG          = "${bg}"
+VAR TextMain    = "${tm}"
+VAR TextSoft    = "${ts}"
+VAR TitleColor  = "${tCol}"
+VAR TitleSize   = ${tSz}
+VAR TitleWeight = "${tWt}"
+VAR XLabelSz    = ${xSz}
+VAR XLabelCol   = "${xCol}"
+VAR DataLabelSz = ${dlSz}
+VAR DataLabelCl = "${dlCol}"
+VAR FontFamily  = "${font}"
+
+-- ══ CANVAS
+VAR W = ${W}
+VAR H = ${H}
+VAR AnimDur = "${dur}ms"
+
+-- ══ DATA MEASURES
+VAR vMain   = ${yMeasure}${y2Msr ? `\nVAR vSecond = ${y2Msr}` : ''}
+${isbl ? `VAR vSafe = IF(ISBLANK(vMain), 0, vMain)` : ''}
+
+-- ══ DATA QUERY
+VAR RawData =
+    FILTER(
+        ADDCOLUMNS(
+            SUMMARIZE('${tableName}', '${tableName}'${xField}),
+            "SalesVal", ${yMeasure}${y2Msr ? `,\n            "SalesVal2", ${y2Msr}` : ''}
+        ),
+        [SalesVal] > 0 && NOT(ISBLANK([SalesVal]))
+    )
+
+${topNF ? `VAR TopData  = TOPN(${topN}, RawData, [SalesVal], DESC)` : 'VAR TopData = RawData'}
+VAR MaxSales = MAXX(TopData, [SalesVal])
+VAR TotalSales = SUMX(TopData, [SalesVal])
+
+VAR TotalFmt =
+    IF(TotalSales >= 1000000,
+        FORMAT(TotalSales / 1000000, "0.0") & "M ${cur}",
+        FORMAT(TotalSales / 1000, "0") & "K ${cur}"
+    )
+
+-- ══ RANKED TABLE WITH COLORS
+VAR RankedData =
+    ADDCOLUMNS(
+        TopData,
+        "Rank",  RANKX(TopData, [SalesVal], , DESC, DENSE),
+        "Color", SWITCH(MOD(RANKX(TopData, [SalesVal], , DESC, DENSE), 7),
+                    1, "#00E5FF", 2, "#FF00FF", 3, "#39FF14",
+                    4, "#FFEA00", 5, "#FF3D00", 6, "#7D1DFF", 0, MainColor, AccentColor)
+    )
+
+-- ══ CHART DIMENSIONS
+VAR PadL    = 70
+VAR PadT    = ${Math.round(c.tSz*1.1+52)}
+VAR BarH    = 22
+VAR BarGap  = 52
+VAR BarMaxW = W - PadL - 180
+
+-- ══ BAR ELEMENTS
+VAR BarsHTML =
+    CONCATENATEX(
+        RankedData,
+        VAR R     = [Rank]
+        VAR BW    = MAX(DIVIDE([SalesVal], MaxSales, 0) * BarMaxW, 6)
+        VAR CY    = PadT + (R - 1) * BarGap
+        VAR Color = [Color]
+        VAR Delay = FORMAT((R - 1) * 0.12, "0.##")
+        VAR FmtV  = IF([SalesVal]>=1000000, FORMAT([SalesVal]/1000000,"0.00")&"M", FORMAT([SalesVal]/1000,"0.0")&"K") & " ${cur}"
+        RETURN
+        "<g class='bar-group' style='cursor:pointer'>" &
+        "<text x='" & PadL & "' y='" & (CY - 5) & "' font-size='" & XLabelSz & "' font-weight='700' fill='" & XLabelCol & "' class='a' style='animation-delay:" & Delay & "s'>" & '${tableName}'${xField} & "</text>" &
+        "<rect x='" & PadL & "' y='" & CY & "' width='" & BarMaxW & "' height='" & BarH & "' rx='5' fill='" & Color & "' opacity='.07'/>" &
+        "<rect x='" & PadL & "' y='" & CY & "' width='" & BW & "' height='" & BarH & "' rx='5' fill='" & Color & "' opacity='.88' style='filter:drop-shadow(0 0 8px " & Color & "40)' class='a' style='animation-delay:" & Delay & "s'><title>" & '${tableName}'${xField} & ": " & FmtV & "</title></rect>" &
+        "<line x1='" & PadL & "' y1='" & (CY+BarH/2) & "' x2='" & (PadL+BW) & "' y2='" & (CY+BarH/2) & "' class='comet-line' stroke='#FFFFFF' stroke-width='3' style='filter:drop-shadow(0 0 8px " & Color & ");opacity:.85'/>" &
+        "<circle cx='" & (PadL+BW) & "' cy='" & (CY+BarH/2) & "' r='4.5' fill='#FFFFFF' stroke='" & Color & "' stroke-width='2.5' class='a' style='animation-delay:" & FORMAT(([R]-1)*0.12+0.22,"0.##") & "s'/>" &
+        "<text x='" & (PadL+BW+12) & "' y='" & (CY+BarH/2+4) & "' font-size='" & DataLabelSz & "' font-weight='800' fill='" & Color & "' class='a' style='animation-delay:" & FORMAT(([R]-1)*0.12+0.15,"0.##") & "s'>" & FmtV & "</text>" &
+        "</g>",
+        "", [Rank], ASC
+    )
+
+RETURN
+"<style>" &
+"  @keyframes cometX{0%{stroke-dashoffset:300}100%{stroke-dashoffset:-60}}" &
+"  .comet-line{stroke-dasharray:50 260;animation:cometX 2.2s linear infinite;}" &
+"  @keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}" &
+"  .a{opacity:0;animation:fu " & AnimDur & " cubic-bezier(.4,0,.2,1) forwards;}" &
+"  text{font-family:" & FontFamily & ";}" &
+"</style>" &
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' style='background:" & BG & ";font-family:" & FontFamily & ";'>" &
+"<defs>" &
+"  <linearGradient id='hg' x1='0' y1='0' x2='1' y2='0'>" &
+"    <stop offset='0%' stop-color='" & MainColor & "'/><stop offset='100%' stop-color='" & AccentColor & "'/>" &
+"  </linearGradient>" &
+"  <filter id='gf'><feGaussianBlur stdDeviation='4' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>" &
+"</defs>" &
+"<text x='40' y='" & (TitleSize*1.1+32) & "' font-size='" & TitleSize & "' font-weight='" & TitleWeight & "' fill='" & TitleColor & "'>${_s(c.title)}</text>" &
+"<rect x='" & (W-198) & "' y='36' width='176' height='58' rx='10' fill='" & TextSoft & "' fill-opacity='.07' stroke='" & TextSoft & "' stroke-opacity='.12' stroke-width='1'/>" &
+"<text x='" & (W-186) & "' y='60' font-size='9' fill='" & TextSoft & "' font-weight='700'>TOTAL</text>" &
+"<text x='" & (W-186) & "' y='85' font-size='21' font-weight='900' fill='" & MainColor & "'>" & TotalFmt & "</text>" &
+"<line x1='" & PadL & "' y1='" & (PadT-16) & "' x2='" & PadL & "' y2='" & (PadT+COUNTROWS(RankedData)*BarGap) & "' stroke='" & TextSoft & "' stroke-opacity='.15' stroke-width='1'/>" &
+BarsHTML &
+"</svg>"`;
+  },
+
+  _empty: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${c.W} ${c.H}' style='background:${c.bg};'><text x='${c.W/2}' y='${c.H/2}' text-anchor='middle' font-size='14' fill='${c.ts}' font-family='Almarai,sans-serif'>Bar Chart — أضف بيانات في الخطوة 6</text></svg>`,
+};
