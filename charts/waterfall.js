@@ -79,6 +79,8 @@ ${daxCmt ? `-- ${daxCmt}\n` : ''}-- WATERFALL CHART — ${c.title} | Generated b
 VAR MainColor="${c1}" VAR AccentColor="${c2}" VAR BG="${bg}"
 VAR TextMain="${tm}" VAR TextSoft="${ts}" VAR TitleColor="${tCol}"
 VAR TitleSize=${tSz} VAR TitleWeight="${tWt}"
+VAR TitleX       = ${c.titleX||40}
+VAR TitleY       = ${c.titleY||Math.round(c.tSz*1.1+32)}
 VAR XLabelSz=${xSz} VAR XLabelCol="${xCol}"
 VAR DataLabelSz=${dlSz} VAR DataLabelCl="${dlCol}"
 VAR FontFamily="${font}" VAR W=${W} VAR H=${H} VAR AnimDur="${dur}ms"
@@ -117,7 +119,7 @@ VAR BarsHTML=CONCATENATEX(RankedData,
 RETURN
 "<style>@keyframes rise{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}} .a-pos{animation:rise "&AnimDur&" cubic-bezier(.34,1.56,.64,1) forwards;transform-box:fill-box;transform-origin:bottom;} .a-neg,.a{animation:rise "&AnimDur&" cubic-bezier(.34,1.56,.64,1) forwards;transform-box:fill-box;transform-origin:bottom;} text{font-family:"&FontFamily&";}</style>"&
 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "&W&" "&H&"' style='background:"&BG&";'>"&
-"<text x='40' y='"&(TitleSize*1.1+32)&"' font-size='"&TitleSize&"' font-weight='"&TitleWeight&"' fill='"&TitleColor&"'>${_s(c.title)}</text>"&
+"<text x='${c.titleX||40}' y='${c.titleY||Math.round(c.tSz*1.1+32)}' font-size='"&TitleSize&"' font-weight='"&TitleWeight&"' fill='"&TitleColor&"'>${_s(c.title)}</text>"&
 "<rect x='"&(W-200)&"' y='36' width='10' height='10' rx='2' fill='"&PosColor&"'/><text x='"&(W-186)&"' y='46' font-size='10' fill='"&TextSoft&"'>زيادة</text>"&
 "<rect x='"&(W-140)&"' y='36' width='10' height='10' rx='2' fill='"&NegColor&"'/><text x='"&(W-126)&"' y='46' font-size='10' fill='"&TextSoft&"'>نقصان</text>"&
 "<line x1='"&PadL&"' y1='"&(PadT+InnerH)&"' x2='"&(PadL+InnerW)&"' y2='"&(PadT+InnerH)&"' stroke='"&TextSoft&"' stroke-opacity='.18' stroke-width='1.5'/>"&

@@ -19,7 +19,7 @@ window._head = (c, animCSS, extra='') => {
 </defs>
 <style>text{font-family:${font};}${animCSS}</style>
 ${crEl}
-<text x='40' y='${Math.round(40+tSz*.85)}' font-size='${tSz}' font-weight='${tWt}' fill='${tCol}'>${_s(title)}</text>`;
+<text x='${c.titleX||40}' y='${c.titleY||Math.round(40+tSz*.85)}' font-size='${tSz}' font-weight='${tWt}' fill='${tCol}'>${_s(title)}</text>`;
 };
 
 /* ── ثوابت ── */
@@ -114,6 +114,8 @@ function ctx() {
     dlSz: sN('dlSz',8,22,12), dlCol: Sec.c(V('dlCol')||'#1E293B'),
     cr: sN('cornerR',0,40,0),
     title: _s(V('chTitle')||'Chart'),
+    titleX: Math.max(0, parseInt(V('titleX')||'40')),
+    titleY: Math.max(10, parseInt(V('titleY')||'60')),
     data: S.data.filter(r=>r.label&&+r.val),
     showGrid:C('showGrid'), showPts:C('showPts'), showKPI:C('showKPI'),
     tips:C('tips'), anim:S.anim, cur:S.cur, chartType:S.chart,
@@ -160,7 +162,13 @@ function liveUpdate() {
       if (out) {
         out.innerHTML = svg;
         const el = out.querySelector('svg');
-        if (el) { el.classList.remove('chart-anim'); void el.offsetWidth; el.classList.add('chart-anim'); }
+        if (el) {
+          el.classList.remove('chart-anim'); void el.offsetWidth; el.classList.add('chart-anim');
+          // Apply background to wrapper so it shows even for SVGs with transparent bg
+          const svgBg = el.style.background || el.getAttribute('style')?.match(/background:([^;]+)/)?.[1] || 'transparent';
+          const wrap = $('svgWrap');
+          if (wrap) wrap.style.background = svgBg === 'transparent' ? '' : svgBg;
+        }
       }
       const dax = genDAX(); S.dax = dax;
       const daxOut = $('daxOut'); if (daxOut) daxOut.innerHTML = hlDAX(_s(dax));
@@ -277,6 +285,11 @@ function selChart(id,el) {
   if (ch && !ch.anims.includes(S.anim)) { S.anim=ch.animDefault; }
   buildAnimGrid();
   liveUpdate();
+  // كشف الموبايل
+  if (window.innerWidth < 900) {
+    const mn = $('mobileNotice');
+    if (mn) mn.style.display = 'flex';
+  }
 }
 
 function selTheme(id,el) {
@@ -362,12 +375,12 @@ function delRow(id){S.data=S.data.filter(r=>r.id!==id);renderTable();liveUpdate(
 /* ════════════════════════ التنقل ════════════════════════ */
 const CHEERS = [
   'اختار نوع الشارت اللي يعبر عن بياناتك!',
-  'ممتاز! هلق نحدد الثيم العام.',
-  'شو حلو! الثيم حلو. هلق الألوان!',
+  'ممتاز! هلأ نحدد الثيم العام.',
+  'شو حلو! الثيم حلو. هلأ الألوان!',
   'إبداع! الألوان رائعة. نضبط الخلفية.',
-  'جميل! هلق نخليها تبين بأحسن شكل.',
+  'جميل! هلأ نخليها تبين بأحسن شكل.',
   'أشطر خطوة! وصل بياناتك الحقيقية.',
-  'واو! البيانات جاهزة. هلق الأنيميشن.',
+  'واو! البيانات جاهزة. هلأ الأنيميشن.',
   'سينمائي! الأنيميشن نار. ضبط الأبعاد.',
   'آخر خطوة! اضغط وولّد الكود.',
 ];

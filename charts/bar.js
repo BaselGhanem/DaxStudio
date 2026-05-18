@@ -89,6 +89,8 @@ VAR TextSoft    = "${ts}"
 VAR TitleColor  = "${tCol}"
 VAR TitleSize   = ${tSz}
 VAR TitleWeight = "${tWt}"
+VAR TitleX = \${c.titleX||40}
+VAR TitleY = \${c.titleY||Math.round(c.tSz*1.1+32)}
 VAR XLabelSz    = ${xSz}
 VAR XLabelCol   = "${xCol}"
 VAR DataLabelSz = ${dlSz}
@@ -178,7 +180,7 @@ RETURN
 "  </linearGradient>" &
 "  <filter id='gf'><feGaussianBlur stdDeviation='4' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter>" &
 "</defs>" &
-"<text x='40' y='" & (TitleSize*1.1+32) & "' font-size='" & TitleSize & "' font-weight='" & TitleWeight & "' fill='" & TitleColor & "'>${_s(c.title)}</text>" &
+"<text x='" & TitleX & "' y='" & TitleY & "' font-size='" & TitleSize & "' font-weight='" & TitleWeight & "' fill='" & TitleColor & "'>${_s(c.title)}</text>" &
 "<rect x='" & (W-198) & "' y='36' width='176' height='58' rx='10' fill='" & TextSoft & "' fill-opacity='.07' stroke='" & TextSoft & "' stroke-opacity='.12' stroke-width='1'/>" &
 "<text x='" & (W-186) & "' y='60' font-size='9' fill='" & TextSoft & "' font-weight='700'>TOTAL</text>" &
 "<text x='" & (W-186) & "' y='85' font-size='21' font-weight='900' fill='" & MainColor & "'>" & TotalFmt & "</text>" &

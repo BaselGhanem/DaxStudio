@@ -2,11 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>DAX SVG Studio — توليد مرئيات Power BI</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- إشعار الكمبيوتر للموبايل -->
+<div id="mobileNotice" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;align-items:center;justify-content:center;flex-direction:column;padding:32px;text-align:center;">
+  <div style="font-size:48px;margin-bottom:20px;">💻</div>
+  <h2 style="font-family:'Almarai',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:12px;direction:rtl;">الأفضل على الكمبيوتر</h2>
+  <p style="font-family:'Almarai',sans-serif;font-size:14px;color:rgba(255,255,255,.6);line-height:1.8;direction:rtl;max-width:300px;">
+    هاد الموقع مصمم للشاشات الكبيرة للاستفادة الكاملة.<br>
+    افتحه من الكمبيوتر للحصول على أفضل تجربة.
+  </p>
+  <button onclick="document.getElementById('mobileNotice').style.display='none'" style="margin-top:24px;padding:12px 28px;background:linear-gradient(135deg,#2563EB,#7C3AED);border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:700;font-family:'Almarai',sans-serif;cursor:pointer;">
+    استمر على الموبايل →
+  </button>
+</div>
 
 <!-- ══════════════ شاشة الانترو ══════════════ -->
 <div id="intro">
@@ -20,7 +33,7 @@
       </div>
 
       <div class="i-headline">
-        تقاريرك تستحق <em>أحسن من كذا</em>،<br>
+        تقاريرك تستحق <em>أحسن من هيك</em>،<br>
         خليها تنافس العالمية!
       </div>
       <div class="i-desc">
@@ -113,7 +126,7 @@
           <div class="stag">خطوة 02</div>
           <h2 class="sq">شو الـ Vibe اللي بدك؟</h2>
           <p class="sh">الثيم يحكم الخلفية والألوان والجو العام للفيجول.</p>
-          <div class="cheer" id="cheer-1">✅ ممتاز! هلق نحدد الثيم العام.</div>
+          <div class="cheer" id="cheer-1">✅ ممتاز! هلأ نحدد الثيم العام.</div>
           <div class="trow" id="thGrid"></div>
         </div>
 
@@ -122,7 +135,7 @@
           <div class="stag">خطوة 03</div>
           <h2 class="sq">اختار ألوانك.</h2>
           <p class="sh">اللون الأساسي للعناصر الرئيسية، والثانوي للعمق.</p>
-          <div class="cheer" id="cheer-2">🎨 شو حلو! هلق الألوان بيدك!</div>
+          <div class="cheer" id="cheer-2">🎨 شو حلو! هلأ الألوان بيدك!</div>
           <div class="fw"><div class="fl">اللون الأساسي</div><div class="cprow" id="cp1"></div><div class="chip" id="chip1"><span class="cd"></span><span id="c1hex">#2563EB</span></div></div>
           <div class="fw"><div class="fl">اللون الثانوي</div><div class="cprow" id="cp2"></div><div class="chip" id="chip2"><span class="cd"></span><span id="c2hex">#7C3AED</span></div></div>
         </div>
@@ -132,7 +145,7 @@
           <div class="stag">خطوة 04</div>
           <h2 class="sq">صمم الخلفية.</h2>
           <p class="sh">اختار نوع الخلفية — ثابتة، تدرج، أو تأثير خاص.</p>
-          <div class="cheer" id="cheer-3">🖼️ الألوان رائعة! هلق نؤطر الفيجول.</div>
+          <div class="cheer" id="cheer-3">🖼️ الألوان رائعة! هلأ نؤطر الفيجول.</div>
           <div class="fw">
             <div class="fl">نوع الخلفية</div>
             <div class="bg-modes" id="bgModes">
@@ -177,7 +190,7 @@
           <div class="stag">خطوة 05</div>
           <h2 class="sq">الخط والحجم والألوان.</h2>
           <p class="sh">تحكم بكل عنصر نصي في الفيجول بشكل مستقل.</p>
-          <div class="cheer" id="cheer-4">💡 الخلفية جميلة! هلق نضبط الخطوط.</div>
+          <div class="cheer" id="cheer-4">💡 الخلفية جميلة! هلأ نضبط الخطوط.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <div class="fw"><div class="fl">نوع الخط</div>
               <select class="tf" id="fontFam" onchange="liveUpdate()">
@@ -245,6 +258,10 @@
           </div>
           <div class="fw"><div class="fl">مقياس ثانوي (اختياري)</div><input class="tf" id="y2Msr" placeholder="مثال: [Sales 2024] أو [Target]" oninput="liveUpdate()" dir="ltr"></div>
           <div class="fw"><div class="fl">عنوان الشارت <span class="req">*</span></div><input class="tf" id="chTitle" placeholder="أداء المبيعات 2025" value="أداء المبيعات" oninput="liveUpdate()"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fw"><div class="fl">مكان العنوان X (px)</div><input class="tf" id="titleX" value="40" oninput="liveUpdate()" dir="ltr" type="number"></div>
+            <div class="fw"><div class="fl">مكان العنوان Y (px)</div><input class="tf" id="titleY" value="60" oninput="liveUpdate()" dir="ltr" type="number"></div>
+          </div>
           <div class="fw"><div class="fl">العملة</div>
             <div class="og c4">
               <div class="oc sel" onclick="selCur('JOD',this)" data-v="JOD"><div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><div class="ol">JOD</div></div>
@@ -275,7 +292,7 @@
           <div class="stag">خطوة 08</div>
           <h2 class="sq">كيف بدك الشارت يدخل؟</h2>
           <p class="sh">كل أنيميشن مصمم خصيصاً لنوع الشارت المختار — والأنيميشنات الباهتة غير متوافقة.</p>
-          <div class="cheer" id="cheer-7">🎬 البيانات حلوة! هلق نخليها سينمائية!</div>
+          <div class="cheer" id="cheer-7">🎬 البيانات حلوة! هلأ نخليها سينمائية!</div>
           <div class="og c2" id="animGrid"></div>
           <div style="margin-top:14px">
             <div class="fl">مدة الحركة</div>
@@ -308,6 +325,24 @@
           <label class="cr"><input type="checkbox" id="isbl" checked> IF(ISBLANK()) Guards</label>
           <label class="cr"><input type="checkbox" id="topNF" checked> TOPN() Filter</label>
           <div class="fw" style="margin-top:12px"><div class="fl">تعليق فوق الكود (اختياري)</div><input class="tf" id="daxCmt" placeholder="مثال: تقرير المبيعات الشهرية Q1 2025"></div>
+          
+          <!-- قسم التواصل -->
+          <div style="margin-top:20px;padding:16px;background:linear-gradient(135deg,rgba(37,99,235,.07),rgba(124,58,237,.05));border:1px solid rgba(37,99,235,.18);border-radius:12px;direction:rtl;">
+            <div style="font-size:12px;font-weight:800;color:var(--a1);margin-bottom:10px;letter-spacing:.5px;">💡 اقتراحات تحسين أو استفسارات؟</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="https://www.linkedin.com/in/baselghanem/" target="_blank" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0077B5;border-radius:8px;text-decoration:none;color:#fff;font-size:12px;font-weight:700;font-family:var(--ar);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                LinkedIn — Basel Ghanem
+              </a>
+              <a href="https://wa.me/00962788458787" target="_blank" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#25D366;border-radius:8px;text-decoration:none;color:#fff;font-size:12px;font-weight:700;font-family:var(--ar);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp — تواصل مباشر
+              </a>
+              <a href="https://baselghanem.github.io/XAcademyCourses/" target="_blank" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:8px;text-decoration:none;color:#fff;font-size:12px;font-weight:700;font-family:var(--ar);">
+                🎓 كورسات Power BI — XAcademy
+              </a>
+            </div>
+          </div>
         </div>
 
       </div>

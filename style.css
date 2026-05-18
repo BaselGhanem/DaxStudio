@@ -766,3 +766,125 @@ pre.co::-webkit-scrollbar-thumb { background: var(--bdr2); border-radius: 2px; }
   .trow { grid-template-columns: repeat(3,1fr); }
   .dots { display: none; }
 }
+
+/* ════════════════════════════════════════════
+   RESPONSIVE — Auto Fit لجميع الأحجام
+   ════════════════════════════════════════════ */
+
+/* ── إصلاح البريفيو SVG — الخلفية تظهر ── */
+.svw {
+  /* نزيل background:#fff الثابت ونخليه يورث من الـ SVG */
+  background: transparent !important;
+}
+#svgOutput {
+  background: transparent !important;
+}
+/* الخلفية الشبكية للـ preview container تبين فقط لما الشارت شفاف */
+.pvvp {
+  background: var(--pv-bg);
+}
+
+/* ── Tablet 768px-1100px ── */
+@media (max-width: 1100px) {
+  .wizard {
+    grid-template-columns: 44% 56%;
+  }
+  .i-dark {
+    width: 50%;
+    padding: 40px 36px;
+  }
+  .i-logo { font-size: 42px; }
+  .i-headline { font-size: 26px; }
+  .i-stats { grid-template-columns: repeat(3,1fr); }
+  .step { padding: 18px 28px; }
+  .sq { font-size: 22px; }
+}
+
+/* ── Tablet صغير 768px ── */
+@media (max-width: 768px) {
+  /* الانترو: عمود واحد */
+  #intro { flex-direction: column; }
+  .i-dark {
+    width: 100%;
+    min-height: 45vh;
+    padding: 30px 24px;
+  }
+  .i-features { display: none; } /* نخبي الميزات على موبايل */
+  .i-stats { gap: 8px; margin-top: 20px; padding-top: 20px; }
+  .i-stat .num { font-size: 28px; }
+  .i-logo { font-size: 36px; }
+  .i-headline { font-size: 20px; margin-bottom: 8px; }
+  .i-desc { font-size: 13px; margin-bottom: 20px; }
+  .i-form-side {
+    width: 100%;
+    border-right: none;
+    border-top: 1px solid var(--bdr);
+    padding: 30px 24px;
+    min-height: 55vh;
+  }
+  
+  /* Wizard: عمود واحد */
+  .wizard {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+    min-height: 100vh;
+  }
+  .form-side {
+    min-height: 60vh;
+    border-left: none;
+    border-bottom: 1px solid var(--bdr);
+  }
+  .preview-side {
+    min-height: 40vh;
+    border-right: none;
+  }
+  .step { padding: 16px 20px; }
+  .sq { font-size: 20px; }
+  .og.c3 { grid-template-columns: repeat(2,1fr); }
+  .og.c4 { grid-template-columns: repeat(2,1fr); }
+  .trow { grid-template-columns: repeat(4,1fr); }
+  .svw { width: 100% !important; height: auto !important; aspect-ratio: 16/9; }
+  .fnav, .ff { padding-left: 20px; padding-right: 20px; }
+  
+  /* Preview أصغر */
+  .svc { padding: 12px; }
+}
+
+/* ── موبايل صغير 480px ── */
+@media (max-width: 480px) {
+  .i-logo { font-size: 28px; }
+  .i-headline { font-size: 18px; }
+  .trow { grid-template-columns: repeat(3,1fr); }
+  .og.c2 { grid-template-columns: 1fr; }
+  .og.c3 { grid-template-columns: repeat(2,1fr); }
+  .sq { font-size: 18px; }
+  .sh { font-size: 12px; }
+  .step { padding: 14px 16px; }
+  .fnav, .ff { padding-left: 14px; padding-right: 14px; }
+  .bnxt { padding: 10px 18px; font-size: 13px; }
+  .dots { display: none; }
+  
+  /* بوكسات الخطوة */
+  div[style*="grid-template-columns:1fr 1fr"] {
+    display: grid;
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ── body overflow على موبايل ── */
+@media (max-width: 768px) {
+  html, body {
+    overflow: auto !important;
+    height: auto !important;
+  }
+}
+
+/* ── SVG preview responsive ── */
+.svw {
+  max-width: 100%;
+}
+#svgOutput svg {
+  max-width: 100%;
+  height: auto;
+}
