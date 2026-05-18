@@ -10,9 +10,17 @@ dax-studio/
 ├── style.css           ← نظام التصميم الكامل
 ├── app.js              ← المتحكم الرئيسي والـ Wizard
 └── charts/
-    ├── bar.js          ← Bar Chart + DAX
-    ├── line-area.js    ← Line + Area Charts + DAX
-    └── charts.js       ← Column, Pie, Donut, KPI, Gauge, Radar, Scatter, Funnel, Waterfall
+    ├── bar.js          ← Bar Chart (أفقي)
+    ├── column.js       ← Column Chart (عمودي)
+    ├── line.js         ← Line Chart (خط اتجاه)
+    ├── area.js         ← Area Chart (مساحة)
+    ├── pie-donut.js    ← Pie + Donut Charts
+    ├── kpi.js          ← KPI Cards
+    ├── gauge.js        ← Gauge Chart
+    ├── radar.js        ← Radar Chart
+    ├── scatter.js      ← Scatter Chart
+    ├── funnel.js       ← Funnel Chart
+    └── waterfall.js    ← Waterfall Chart
 ```
 
 ## رفع على GitHub Pages
